@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F1117">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Anvi TV">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Anvi TV</title>
+<style>
+:root{--bg:#0F1117;--surf:#1B2030;--surf2:#232A3D;--line:#2A3144;--line2:#3A4260;--text:#F2F4F8;--muted:#9AA3B5;--accent:#F5A524;--ink:#14110A;--red:#E5484D}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100dvh;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+body.lock{overflow:hidden}
+button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+svg{display:block}
+.top{padding:calc(14px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700}
+.brand i{width:36px;height:36px;border-radius:10px;background:var(--accent);color:var(--ink);display:flex;align-items:center;justify-content:center}
+.search{flex:1;min-width:0;height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:12px;background:var(--surf);border:1px solid var(--line);color:var(--muted)}
+.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text);font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:40px;padding:0 16px;border-radius:20px;font-size:15px;font-weight:600;border:1px dashed var(--line2)}
+.chip[aria-pressed=true]{background:var(--accent);color:var(--ink);border:1px solid var(--accent)}
+.count{padding:0 16px 8px;font-size:14px;color:var(--muted)}
+/* preview + player */
+#pv{position:sticky;top:0;z-index:20;background:var(--bg);padding:0 0 10px}
+#player{position:relative;width:100%;aspect-ratio:16/9;max-height:38dvh;background:#000;overflow:hidden}
+#video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+#player.full{position:fixed;inset:0;z-index:100;max-height:none;aspect-ratio:auto;height:100dvh}
+.live{position:absolute;left:10px;top:10px;font-size:12px;font-weight:700;background:var(--red);color:#fff;padding:3px 8px;border-radius:5px;z-index:2}
+#player.full .live{display:none}
+.tap{position:absolute;inset:0;z-index:1}
+#player:not(.full) .fc{display:none}
+.fc{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(#000a,#0000 28%,#0000 62%,#000b);transition:opacity .2s;pointer-events:none}
+#player.full:not(.ui) .fc{opacity:0}
+#player.full.ui .fc{opacity:1}
+.fc>*{pointer-events:auto}
+#player.full:not(.ui) .fc>*{pointer-events:none}
+.ftop{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left))}
+.back{height:44px;padding:0 16px 0 10px;border-radius:12px;background:#1B2030cc;border:2px solid var(--line2);display:flex;align-items:center;gap:6px;font-weight:600;font-size:16px}
+.ftitle{flex:1;min-width:0}
+.ftitle b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ftitle small{color:#cdd3e0;font-size:13px}
+.badge{font-size:12px;font-weight:700;background:var(--red);color:#fff;padding:3px 8px;border-radius:5px}
+.fbar{display:flex;align-items:center;justify-content:center;gap:18px;padding:0 16px calc(18px + env(safe-area-inset-bottom))}
+.cb{width:56px;height:56px;border-radius:50%;background:#1B2030cc;border:2px solid var(--line2);display:flex;align-items:center;justify-content:center}
+.cb.main{width:72px;height:72px;background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.favind{width:56px;height:56px;border-radius:50%;border:2px dashed var(--line2);color:var(--accent);display:flex;align-items:center;justify-content:center}
+.msg{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px;background:#000c;font-size:15px;line-height:1.4}
+.msg b{font-size:17px}
+.msg .btns{display:flex;gap:10px}
+.spin{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid #fff4;border-top-color:var(--accent);border-radius:50%;animation:sp 0.9s linear infinite;z-index:2;pointer-events:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.pvmeta{display:flex;align-items:center;gap:12px;padding:10px 16px 0}
+.pvmeta div{flex:1;min-width:0}
+.pvmeta small{font-size:13px;color:var(--muted)}
+.pvmeta b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{height:44px;padding:0 18px;border-radius:12px;font-size:16px;font-weight:700;background:var(--accent);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.ghost{background:transparent;color:var(--text);border:2px solid var(--line2);font-weight:600}
+.btn.sm{height:40px;padding:0 14px;font-size:15px}
+/* list */
+.row{display:flex;align-items:center;margin:0 12px 8px;border-radius:14px;background:var(--surf);border:2px solid var(--line)}
+.row.sel{border-color:var(--accent);background:var(--surf2)}
+.rowmain{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:10px 4px 10px 10px;text-align:left;min-height:68px}
+.logo{width:68px;height:44px;flex:none;border-radius:8px;background:#F2F4F8;color:#4A5370;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.logo img{max-width:100%;max-height:100%;object-fit:contain}
+.meta{flex:1;min-width:0}
+.meta b{display:block;font-size:16px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.meta small{display:block;font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.star{width:48px;height:48px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--muted);margin-right:2px}
+.star[aria-pressed=true]{color:var(--accent)}
+.more,.empty{padding:20px 16px;text-align:center;color:var(--muted);font-size:15px;line-height:1.5}
+.empty b{display:block;color:var(--text);font-size:17px;margin-bottom:6px}
+.empty .btn{margin-top:12px}
+/* settings */
+.sec{margin:0 12px 16px;padding:16px;border-radius:16px;background:var(--surf);border:1px solid var(--line)}
+.sec h2{margin:0 0 4px;font-size:18px}
+.sec p{margin:0 0 12px;font-size:14px;line-height:1.45;color:var(--muted)}
+.add{display:flex;gap:8px;margin-bottom:10px}
+.add input{flex:1;min-width:0;height:48px;padding:0 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line2);color:var(--text);font-size:16px}
+.err{color:#FF8A8A;font-size:14px;margin:0 0 10px}
+.pl{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:var(--bg);border:2px solid var(--line);margin-bottom:8px}
+.pl.on{border-color:var(--accent)}
+.pl .meta b{-webkit-line-clamp:1}
+.preset{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.top-tabs{display:none}
+/* bottom nav */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:#161A24;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tab{flex:1;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--muted)}
+.tab[aria-current=page]{color:var(--accent)}
+body[data-tab=settings] .only-list,body:not([data-tab=settings]) .only-settings{display:none!important}
+body[data-tab=favs] .only-channels{display:none!important}
+/* splash */
+#splash{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .3s}
+#splash.out{opacity:0;pointer-events:none}
+#splash .lg{width:88px;height:88px;border-radius:22px;background:var(--accent);color:var(--ink);display:flex;align-items:center;justify-content:center}
+#splash h1{margin:0;font-size:36px}
+.bar{width:min(300px,70vw);height:8px;border-radius:4px;background:var(--surf2);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:4px;transition:width .3s}
+#stxt{color:var(--muted);font-size:16px}
+@media (min-width:760px){
+  .chips{flex-wrap:wrap;overflow:visible}
+  #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));column-gap:0}
+  .more,.empty{grid-column:1/-1}
+}
+@media (max-width:400px){.brand i{display:none}}
+.brand span{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-tab="channels">
+
+<div id="splash" role="status" aria-live="polite">
+  <div class="lg"><svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8M12 18v3"/></svg></div>
+  <h1>Anvi TV</h1>
+  <div class="bar"><i id="sbar"></i></div>
+  <div id="stxt">Starting...</div>
+</div>
+
+<header class="top only-list">
+  <div class="brand"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8M12 18v3"/></svg></i><span>Anvi TV</span></div>
+  <label class="search">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search channels" aria-label="Search channels" autocomplete="off">
+  </label>
+</header>
+
+<section id="pv" hidden>
+  <div id="player">
+    <video id="video" playsinline autoplay></video>
+    <span class="live">LIVE</span>
+    <div class="tap" id="tap"></div>
+    <div class="spin" id="spin" hidden></div>
+    <div class="msg" id="msg" hidden>
+      <b>Channel unavailable</b>
+      <span id="msgtxt">This stream could not be played.</span>
+      <div class="btns"><button class="btn sm" data-act="retry">Try again</button><button class="btn sm ghost" data-act="next">Next channel</button></div>
+    </div>
+    <div class="fc">
+      <div class="ftop">
+        <button class="back" data-act="back" aria-label="Back to channel list"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
+        <div class="ftitle"><b id="fName"></b><small id="fGroup"></small></div>
+        <span class="badge">LIVE</span>
+      </div>
+      <div class="fbar">
+        <button class="cb" data-act="prev" aria-label="Previous channel"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+        <button class="cb main" data-act="toggle" id="ppBtn" aria-label="Pause">
+          <svg id="icPause" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+          <svg id="icPlay" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><path d="M7 4l13 8-13 8z"/></svg>
+        </button>
+        <button class="cb" data-act="next" aria-label="Next channel"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+        <button class="cb" data-act="mute" id="muteBtn" aria-label="Mute"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="mutePath" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg></button>
+        <div class="favind" id="favInd" role="img" aria-label="In your favourites. Change this from the channel list." hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></div>
+      </div>
+    </div>
+  </div>
+  <div class="pvmeta">
+    <div><small id="pvGroup"></small><b id="pvName"></b></div>
+    <button class="btn" data-act="full"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button>
+  </div>
+</section>
+
+<main>
+  <div class="only-channels only-list">
+    <div class="chips" id="chips" role="group" aria-label="Language filter"></div>
+  </div>
+  <div class="count only-list" id="count"></div>
+  <div id="list" class="only-list"></div>
+
+  <div id="settings" class="only-settings">
+    <div class="top"><div class="brand"><span>Settings</span></div></div>
+    <section class="sec">
+      <h2>Streaming links</h2>
+      <p>Paste the link of an M3U playlist. Channels from every link switched on are combined into one list.</p>
+      <div class="add">
+        <input id="url" type="url" inputmode="url" placeholder="https://example.com/playlist.m3u" aria-label="Playlist link" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="btn" data-act="addlink">Add</button>
+      </div>
+      <p class="err" id="urlErr" role="alert" hidden></p>
+      <div id="pls"></div>
+      <div class="preset">
+        <button class="btn sm ghost" data-act="preset" data-u="https://iptv-org.github.io/iptv/languages/tam.m3u">+ Tamil list</button>
+        <button class="btn sm ghost" data-act="preset" data-u="https://iptv-org.github.io/iptv/languages/tel.m3u">+ Telugu list</button>
+      </div>
+    </section>
+    <section class="sec">
+      <h2>Channel list</h2>
+      <p id="stat">-</p>
+      <button class="btn" data-act="refresh">Refresh channels</button>
+    </section>
+    <section class="sec" id="installSec" hidden>
+      <h2>Install</h2>
+      <p>Add Anvi TV to your home screen so it opens like an app.</p>
+      <button class="btn" data-act="install">Install app</button>
+    </section>
+    <section class="sec">
+      <h2>About</h2>
+      <p>Anvi TV plays streams from playlists you add. Many free streams go offline or are blocked in some regions, so some channels may not play. Favourites and settings are saved on this device.</p>
+    </section>
+  </div>
+</main>
+
+<nav class="tabs" aria-label="Main">
+  <button class="tab" data-tab="channels"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Channels</button>
+  <button class="tab" data-tab="favs"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Favourites</button>
+  <button class="tab" data-tab="settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js" defer></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var DEFAULT_URL = 'https://iptv-org.github.io/iptv/index.m3u';
+  var LANGS = ['Tamil', 'Telugu', 'Hindi', 'Malayalam', 'Kannada', 'English'];
+  var CODE = { tam: 'Tamil', tel: 'Telugu', hin: 'Hindi', mal: 'Malayalam', kan: 'Kannada', eng: 'English' };
+  var PAGE = 60;
+  var STAR = '<svg width="26" height="26" viewBox="0 0 24 24" fill="FILL" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
+  var TV = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>';
+
+  /* ---------- saved settings ---------- */
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  var S = {
+    favs: store.get('favs', []),
+    langs: store.get('langs', ['Tamil', 'Telugu']),
+    allLangs: store.get('allLangs', false),
+    pls: store.get('pls', [{ id: 'p1', url: DEFAULT_URL, active: true }]),
+    tab: 'channels', q: '', sel: null, full: false, playing: true, muted: false,
+    channels: [], loading: true, err: '', limit: PAGE, info: { n: 0, links: 0, t: 0 }
+  };
+  function save() { store.set('favs', S.favs); store.set('langs', S.langs); store.set('allLangs', S.allLangs); store.set('pls', S.pls); }
+
+  /* ---------- cache for playlists (IndexedDB) ---------- */
+  function idb() {
+    return new Promise(function (res, rej) {
+      var r = indexedDB.open('anvitv', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('pl'); };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
+  }
+  function idbGet(k) {
+    return idb().then(function (db) {
+      return new Promise(function (res) {
+        var q = db.transaction('pl').objectStore('pl').get(k);
+        q.onsuccess = function () { res(q.result || null); };
+        q.onerror = function () { res(null); };
+      });
+    }).catch(function () { return null; });
+  }
+  function idbSet(k, v) {
+    return idb().then(function (db) {
+      return new Promise(function (res) {
+        var t = db.transaction('pl', 'readwrite');
+        t.objectStore('pl').put(v, k);
+        t.oncomplete = function () { res(); };
+        t.onerror = function () { res(); };
+      });
+    }).catch(function () {});
+  }
+
+  /* ---------- M3U reader ---------- */
+  function parse(text, url) {
+    var m = url.match(/languages\/([a-z]{3})\.m3u/i);
+    var fileLang = m ? (CODE[m[1].toLowerCase()] || '') : '';
+    var out = [], cur = null, lines = text.split(/\r?\n/);
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].trim();
+      if (!line) continue;
+      if (line.indexOf('#EXTINF') === 0) {
+        var q = line.lastIndexOf('"');
+        var c = line.indexOf(',', q < 0 ? 0 : q);
+        var head = c < 0 ? line : line.slice(0, c);
+        var a = {}, re = /([\w-]+)="([^"]*)"/g, mm;
+        while ((mm = re.exec(head))) a[mm[1].toLowerCase()] = mm[2];
+        cur = { n: (c < 0 ? '' : line.slice(c + 1).trim()) || a['tvg-name'] || 'Channel', l: a['tvg-logo'] || '', g: a['group-title'] || '', lang: a['tvg-language'] || fileLang };
+      } else if (line.charAt(0) === '#') {
+        continue;
+      } else if (cur) {
+        cur.u = line;
+        cur.k = (cur.n + ' ' + cur.g + ' ' + cur.lang).toLowerCase();
+        out.push(cur);
+        cur = null;
+      }
+    }
+    return out;
+  }
+  function tick() { return new Promise(function (r) { setTimeout(r, 30); }); }
+  function fetchPl(url) {
+    return fetch(url, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    }).then(function (t) {
+      splash(60, 'Reading channels...');
+      return tick().then(function () {
+        var rec = { t: Date.now(), items: parse(t, url) };
+        return idbSet(url, rec).then(function () { return rec; });
+      });
+    });
+  }
+
+  /* ---------- loading ---------- */
+  function splash(p, txt) { $('#sbar').style.width = p + '%'; if (txt) $('#stxt').textContent = txt; }
+  function hideSplash() { var s = $('#splash'); s.classList.add('out'); setTimeout(function () { s.hidden = true; }, 350); }
+
+  function load(opt) {
+    opt = opt || {};
+    if (!opt.silent) { S.loading = true; S.err = ''; render(); }
+    var act = S.pls.filter(function (p) { return p.active; });
+    var lists = [], fails = 0, newest = 0;
+    var chain = Promise.resolve();
+    act.forEach(function (p, i) {
+      chain = chain.then(function () {
+        if (!opt.silent) splash(10 + Math.round(40 * i / Math.max(1, act.length)), 'Downloading playlist...');
+        return idbGet(p.url).then(function (rec) {
+          var stale = !rec || Date.now() - rec.t > 12 * 3600 * 1000;
+          if (opt.force || !rec || (opt.silent && stale)) {
+            return fetchPl(p.url).then(function (r) { return r; }, function () { fails++; return rec; });
+          }
+          return rec;
+        }).then(function (rec) { if (rec) { lists.push(rec.items); if (rec.t > newest) newest = rec.t; } });
+      });
+    });
+    return chain.then(function () {
+      if (!opt.silent) splash(90, 'Preparing your list...');
+      var seen = {}, all = [];
+      lists.forEach(function (items) {
+        for (var i = 0; i < items.length; i++) {
+          var c = items[i];
+          if (seen[c.u]) continue;
+          seen[c.u] = 1; all.push(c);
+        }
+      });
+      S.channels = all;
+      S.info = { n: all.length, links: act.length, t: newest };
+      S.err = (!all.length && act.length && fails) ? 'Could not load the channel list. Check your internet connection and try again.' : '';
+      S.loading = false; S.limit = PAGE;
+      splash(100);
+      render();
+      if (!opt.silent) { setTimeout(hideSplash, 250); load({ silent: true }); }
+    });
+  }
+
+  /* ---------- lists ---------- */
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function isFav(u) { return S.favs.some(function (f) { return f.u === u; }); }
+  function toggleFav(c) {
+    if (isFav(c.u)) S.favs = S.favs.filter(function (f) { return f.u !== c.u; });
+    else S.favs.push({ u: c.u, n: c.n, l: c.l, g: c.g });
+    save();
+  }
+  var view = [];
+  function filtered() {
+    var q = S.q.trim().toLowerCase();
+    var a = S.tab === 'favs' ? S.favs : S.channels;
+    if (S.tab === 'channels' && !S.allLangs) {
+      var ls = S.langs.map(function (x) { return x.toLowerCase(); });
+      a = a.filter(function (c) { return ls.some(function (l) { return c.k.indexOf(l) >= 0; }); });
+    }
+    if (q) a = a.filter(function (c) { return c.n.toLowerCase().indexOf(q) >= 0; });
+    return a;
+  }
+  function row(c, i) {
+    var sel = S.sel && S.sel.u === c.u;
+    var f = isFav(c.u);
+    var logo = c.l ? '<img src="' + esc(c.l) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{innerHTML:window.__tv}))">' : TV;
+    return '<div class="row' + (sel ? ' sel' : '') + '">' +
+      '<button class="rowmain" data-act="pick" data-i="' + i + '" aria-label="Play ' + esc(c.n) + '">' +
+      '<span class="logo">' + logo + '</span>' +
+      '<span class="meta"><b>' + esc(c.n) + '</b><small>' + esc(c.g || c.lang || '') + '</small></span></button>' +
+      '<button class="star" data-act="fav" data-i="' + i + '" aria-pressed="' + f + '" aria-label="' + (f ? 'Remove ' : 'Add ') + esc(c.n) + (f ? ' from favourites' : ' to favourites') + '">' + STAR.replace('FILL', f ? 'currentColor' : 'none') + '</button></div>';
+  }
+  function emptyHtml() {
+    if (S.loading) return '<div class="empty">Loading channels...</div>';
+    if (S.err) return '<div class="empty"><b>No channels</b>' + esc(S.err) + '<br><button class="btn" data-act="refresh">Try again</button></div>';
+    if (S.tab === 'favs') return '<div class="empty"><b>No favourites yet</b>Press the star on a channel to add it here.</div>';
+    if (!S.channels.length) return '<div class="empty"><b>No streaming link in use</b>Add or switch on a streaming link in Settings.<br><button class="btn" data-act="gosettings">Open Settings</button></div>';
+    if (S.q.trim()) return '<div class="empty"><b>No match</b>No channel matches your search.</div>';
+    return '<div class="empty"><b>No channels for these languages</b>This playlist may not mark channel languages. Add the Tamil and Telugu lists in Settings, or switch on All.<br><button class="btn" data-act="gosettings">Open Settings</button></div>';
+  }
+  var io = null;
+  function renderList() {
+    if (S.tab === 'settings') return;
+    view = filtered();
+    var box = $('#list');
+    $('#count').textContent = S.loading ? 'Loading channels...' : view.length + (view.length === 1 ? ' channel' : ' channels');
+    if (!view.length) { box.innerHTML = emptyHtml(); return; }
+    var html = '';
+    var n = Math.min(view.length, S.limit);
+    for (var i = 0; i < n; i++) html += row(view[i], i);
+    if (view.length > n) html += '<div id="more" class="more">Loading more...</div>';
+    box.innerHTML = html;
+    if (io) io.disconnect();
+    var more = $('#more');
+    if (more && 'IntersectionObserver' in window) {
+      io = new IntersectionObserver(function (es) {
+        if (es[0].isIntersecting) { S.limit += PAGE; renderList(); }
+      }, { rootMargin: '400px' });
+      io.observe(more);
+    }
+  }
+  function renderChips() {
+    var h = '<button class="chip" data-act="allLangs" aria-pressed="' + S.allLangs + '">All</button>';
+    LANGS.forEach(function (l) {
+      var on = !S.allLangs && S.langs.indexOf(l) >= 0;
+      h += '<button class="chip" data-act="lang" data-l="' + l + '" aria-pressed="' + on + '">' + (on ? '' : '+ ') + l + '</button>';
+    });
+    $('#chips').innerHTML = h;
+  }
+  function plName(u) { var s = u.split('?')[0].split('/').filter(Boolean); return s[s.length - 1] || u; }
+  function renderSettings() {
+    $('#pls').innerHTML = S.pls.map(function (p) {
+      return '<div class="pl' + (p.active ? ' on' : '') + '"><div class="meta"><b>' + esc(plName(p.url)) + '</b><small>' + esc(p.url) + '</small></div>' +
+        '<button class="btn sm' + (p.active ? '' : ' ghost') + '" data-act="use" data-id="' + p.id + '" aria-pressed="' + p.active + '">' + (p.active ? 'In use' : 'Use') + '</button>' +
+        (S.pls.length > 1 ? '<button class="btn sm ghost" data-act="rm" data-id="' + p.id + '" aria-label="Remove ' + esc(plName(p.url)) + '">Remove</button>' : '') + '</div>';
+    }).join('');
+    var t = S.info.t ? new Date(S.info.t).toLocaleString() : 'never';
+    $('#stat').textContent = S.info.n + ' channels from ' + S.info.links + ' link' + (S.info.links === 1 ? '' : 's') + '. Updated: ' + t + '.';
+  }
+  function renderPreview() {
+    var has = !!S.sel;
+    $('#pv').hidden = !has;
+    if (!has) return;
+    var c = S.sel;
+    $('#pvName').textContent = c.n; $('#pvGroup').textContent = c.g || '';
+    $('#fName').textContent = c.n; $('#fGroup').textContent = c.g || '';
+    $('#favInd').hidden = !isFav(c.u);
+  }
+  function render() {
+    document.body.dataset.tab = S.tab;
+    document.querySelectorAll('.tab').forEach(function (b) { b.setAttribute('aria-current', b.dataset.tab === S.tab ? 'page' : 'false'); });
+    renderChips(); renderList(); renderPreview(); renderSettings();
+  }
+  window.__tv = TV;
+
+  /* ---------- player ---------- */
+  var video = $('#video'), player = $('#player'), hls = null, uiT = null;
+  function showMsg(txt) { $('#msgtxt').textContent = txt || 'This stream could not be played.'; $('#msg').hidden = false; $('#spin').hidden = true; }
+  function fail(txt) { showMsg(txt); }
+  function destroy() { if (hls) { try { hls.destroy(); } catch (e) {} hls = null; } video.removeAttribute('src'); video.load(); }
+  function play(c) {
+    destroy();
+    $('#msg').hidden = true; $('#spin').hidden = false;
+    video.muted = S.muted;
+    if (location.protocol === 'https:' && /^http:\/\//i.test(c.u)) { fail('This channel uses an insecure (http) link, which a secure web app cannot play.'); return; }
+    var native = video.canPlayType('application/vnd.apple.mpegurl');
+    if (window.Hls && window.Hls.isSupported() && !native) {
+      hls = new window.Hls({ lowLatencyMode: true });
+      hls.on(window.Hls.Events.ERROR, function (e, d) { if (d && d.fatal) fail(); });
+      hls.loadSource(c.u);
+      hls.attachMedia(video);
+    } else {
+      video.src = c.u;
+    }
+    var p = video.play(); if (p && p.catch) p.catch(function () {});
+  }
+  video.addEventListener('playing', function () { $('#spin').hidden = true; $('#msg').hidden = true; setPlaying(true); });
+  video.addEventListener('waiting', function () { if (!$('#msg').hidden) return; $('#spin').hidden = false; });
+  video.addEventListener('pause', function () { setPlaying(false); });
+  video.addEventListener('play', function () { setPlaying(true); });
+  video.addEventListener('error', function () { if (video.getAttribute('src')) fail(); });
+  function setPlaying(p) {
+    S.playing = p;
+    $('#icPause').hidden = !p; $('#icPlay').hidden = p;
+    $('#ppBtn').setAttribute('aria-label', p ? 'Pause' : 'Play');
+  }
+  function select(c) { S.sel = c; renderPreview(); renderList(); play(c); }
+  function step(d) {
+    var list = view.length ? view : S.channels;
+    if (!list.length) return;
+    var i = -1;
+    for (var k = 0; k < list.length; k++) if (S.sel && list[k].u === S.sel.u) { i = k; break; }
+    select(list[(i + d + list.length) % list.length]);
+  }
+  function showUi() { player.classList.add('ui'); clearTimeout(uiT); uiT = setTimeout(function () { player.classList.remove('ui'); }, 3500); }
+  function enterFull() {
+    if (S.full || !S.sel) return;
+    S.full = true;
+    try { history.pushState({ full: 1 }, ''); } catch (e) {}
+    player.classList.add('full'); document.body.classList.add('lock'); showUi();
+    try { var r = player.requestFullscreen && player.requestFullscreen(); if (r && r.catch) r.catch(function () {}); } catch (e) {}
+    try { var o = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (o && o.catch) o.catch(function () {}); } catch (e) {}
+  }
+  function exitFull(fromPop) {
+    if (!S.full) return;
+    S.full = false;
+    player.classList.remove('full', 'ui'); document.body.classList.remove('lock');
+    clearTimeout(uiT);
+    try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+    try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (e) {}
+    if (!fromPop && history.state && history.state.full) { try { history.back(); } catch (e) {} }
+    renderList();
+  }
+  window.addEventListener('popstate', function () { if (S.full) exitFull(true); });
+  document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && S.full) exitFull(); });
+  $('#tap').addEventListener('click', function () {
+    if (S.full) { if (player.classList.contains('ui')) player.classList.remove('ui'); else showUi(); }
+    else enterFull();
+  });
+
+  /* ---------- clicks ---------- */
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; $('#installSec').hidden = false; });
+  window.addEventListener('appinstalled', function () { $('#installSec').hidden = true; });
+
+  function showErr(t) { var e = $('#urlErr'); e.textContent = t || ''; e.hidden = !t; }
+  function addLink(u) {
+    u = (u || '').trim();
+    if (!/^https?:\/\/\S+$/i.test(u)) { showErr('Enter a full link that starts with http:// or https://'); return; }
+    var ex = S.pls.filter(function (p) { return p.url === u; })[0];
+    if (ex) { if (ex.active) { showErr('This link is already added.'); return; } ex.active = true; }
+    else S.pls.push({ id: 'p' + Date.now(), url: u, active: true });
+    showErr(''); $('#url').value = ''; save();
+    load({ force: !ex });
+  }
+
+  document.addEventListener('click', function (e) {
+    var tab = e.target.closest('.tab');
+    if (tab) {
+      if (S.full) exitFull();
+      S.tab = tab.dataset.tab; S.limit = PAGE; render(); window.scrollTo(0, 0); return;
+    }
+    var b = e.target.closest('[data-act]');
+    if (!b) return;
+    var act = b.dataset.act, c = b.dataset.i != null ? view[+b.dataset.i] : null;
+    switch (act) {
+      case 'pick': if (c) { if (S.sel && S.sel.u === c.u) enterFull(); else select(c); } break;
+      case 'fav': if (c) { toggleFav(c); renderPreview(); renderList(); } break;
+      case 'full': enterFull(); break;
+      case 'back': exitFull(); break;
+      case 'toggle': if (video.paused) { var p = video.play(); if (p && p.catch) p.catch(function () {}); } else video.pause(); showUi(); break;
+      case 'prev': step(-1); showUi(); break;
+      case 'next': step(1); showUi(); break;
+      case 'retry': if (S.sel) play(S.sel); break;
+      case 'mute':
+        S.muted = !S.muted; video.muted = S.muted;
+        $('#mutePath').setAttribute('d', S.muted ? 'M17 9l5 6M22 9l-5 6' : 'M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12');
+        $('#muteBtn').setAttribute('aria-label', S.muted ? 'Unmute' : 'Mute'); showUi(); break;
+      case 'lang': {
+        var l = b.dataset.l, i = S.langs.indexOf(l);
+        if (S.allLangs) { S.allLangs = false; S.langs = [l]; }
+        else if (i >= 0) S.langs.splice(i, 1); else S.langs.push(l);
+        S.limit = PAGE; save(); renderChips(); renderList(); break;
+      }
+      case 'allLangs': S.allLangs = !S.allLangs; S.limit = PAGE; save(); renderChips(); renderList(); break;
+      case 'gosettings': S.tab = 'settings'; render(); window.scrollTo(0, 0); break;
+      case 'addlink': addLink($('#url').value); break;
+      case 'preset': addLink(b.dataset.u); break;
+      case 'use': S.pls.forEach(function (p) { if (p.id === b.dataset.id) p.active = !p.active; }); save(); renderSettings(); load(); break;
+      case 'rm': S.pls = S.pls.filter(function (p) { return p.id !== b.dataset.id; }); save(); renderSettings(); load(); break;
+      case 'refresh': load({ force: true }); break;
+      case 'install': if (deferred) { deferred.prompt(); deferred = null; $('#installSec').hidden = true; } break;
+    }
+  });
+  $('#url').addEventListener('keydown', function (e) { if (e.key === 'Enter') addLink(this.value); });
+  $('#q').addEventListener('input', function () { S.q = this.value; S.limit = PAGE; renderList(); });
+
+  /* ---------- start ---------- */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+  render();
+  load();
+})();
+</script>
+</body>
+</html>
