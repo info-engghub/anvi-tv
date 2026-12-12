@@ -259,7 +259,7 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
         <label class="fld">Repository name<input id="ghRepo" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="anvi-tv"></label>
         <label class="fld">Branch for the data file<input id="ghBranch" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="data"></label>
         <label class="fld">File name<input id="ghPath" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="favourites.json"></label>
-        <label class="fld">Token<input id="ghToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_..."></label>
+        <label class="fld">Token (optional for public repositories, only needed to save)<input id="ghToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_..."></label>
         <p style="margin:0 0 12px;font-size:13px">The token is kept only on this phone and is not included in backups. The default branch "data" is created for you and is not published, so saving does not rebuild your site. If the repository is public, anyone can read the file.</p>
       </details>
       <div class="acts">
@@ -875,12 +875,14 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
   /* ---------- sync favourites to GitHub (a JSON file in the repository) ---------- */
   var GH = store.get('gh', null), ghBusy = false, ghAgain = false, ghSha = null, ghTimer = null, ghLast = 0, ghConf = 0;
   if (!S.favsAt && S.favs.length) { S.favsAt = Date.now(); store.set('favsAt', S.favsAt); }
-  function ghOn() { return !!(GH && GH.owner && GH.repo && GH.token); }
+  function ghOn() { return !!(GH && GH.owner && GH.repo); }
+  function ghCan() { return ghOn() && !!GH.token; }
   function ghSet(t, bad) { var e = $('#ghStat'); e.textContent = t; e.style.color = bad ? '#FF8A8A' : ''; }
   function ghApi(path) { return 'https://api.github.com/repos/' + encodeURIComponent(GH.owner) + '/' + encodeURIComponent(GH.repo) + path; }
   function ghFile() { return ghApi('/contents/' + GH.path.split('/').map(encodeURIComponent).join('/')); }
   function ghHead(json) {
-    var h = { Authorization: 'Bearer ' + GH.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+    var h = { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+    if (GH.token) h.Authorization = 'Bearer ' + GH.token;
     if (json) h['Content-Type'] = 'application/json';
     return h;
   }
@@ -938,15 +940,19 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
     if (ghBusy) { ghAgain = true; return Promise.resolve(); }
     ghBusy = true; ghSet('Syncing...');
     return ghGet().then(function (res) {
+      if ((res.noBranch || res.missing) && !GH.token) { ghSet('No favourites file found on GitHub yet. If the repository is private, add a token.', true); return { skip: true }; }
       if (res.noBranch) return ghEnsureBranch().then(function () { ghSha = null; return { missing: true }; });
       return res;
     }).then(function (res) {
+      if (res.skip) return;
       var d = res.data;
       if (d && Array.isArray(d.favs)) {
         var ra = +d.updatedAt || 0;
         if (ra > S.favsAt) { ghApply(d); ghSet('Loaded ' + S.favs.length + ' favourite' + (S.favs.length === 1 ? '' : 's') + ' from GitHub.'); return; }
+        if (!GH.token && ra < S.favsAt) { ghSet('Read-only (no token). This phone has newer favourites. Add a token to save them to GitHub.'); return; }
         if (ra === S.favsAt) { ghSet('Up to date. Synced at ' + new Date().toLocaleTimeString() + '.'); return; }
       }
+      if (!GH.token) { ghSet('Read-only (no token). Add a token to save favourites to GitHub.'); return; }
       return ghPut().then(function () { ghSet('Saved ' + S.favs.length + ' favourite' + (S.favs.length === 1 ? '' : 's') + ' to GitHub at ' + new Date().toLocaleTimeString() + '.'); });
     }).then(function () { ghConf = 0; ghLast = Date.now(); }, function (e) {
       if (e && e.conflict && ghConf < 2) { ghConf++; ghAgain = true; return; }
@@ -954,7 +960,7 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
       ghSet(net ? 'Could not reach GitHub. Your favourites are kept on this phone and will sync when you are online.' : e.message, true);
     }).then(function () { ghBusy = false; if (ghAgain) { ghAgain = false; ghSync(); } });
   }
-  window.__ghPush = function () { if (!ghOn()) return; clearTimeout(ghTimer); ghTimer = setTimeout(ghSync, 2500); };
+  window.__ghPush = function () { if (!ghCan()) return; clearTimeout(ghTimer); ghTimer = setTimeout(ghSync, 2500); };
   var ghPending = null;
   function ghAskClose() { ghPending = null; var a = $('#ghAsk'); if (a) a.hidden = true; }
   function ghDownload() {
@@ -995,7 +1001,7 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
     var repo = g.repo || (/\.github\.io$/i.test(host) ? (location.pathname.split('/')[1] || '') : '');
     $('#ghOwner').value = owner; $('#ghRepo').value = repo;
     $('#ghBranch').value = g.branch || 'data'; $('#ghPath').value = g.path || 'favourites.json';
-    $('#ghToken').value = ''; $('#ghToken').placeholder = g.token ? 'Saved on this phone (leave empty to keep)' : 'github_pat_...';
+    $('#ghToken').value = ''; $('#ghToken').placeholder = g.token ? 'Saved on this phone (leave empty to keep)' : 'Optional: only needed to save changes';
     $('#ghSyncBtn').hidden = !ghOn(); $('#ghOffBtn').hidden = !ghOn(); $('#ghDownBtn').hidden = !ghOn(); ghAskClose();
     $('#ghDetails').open = !ghOn();
     if (!ghOn()) ghSet('Not connected.');
@@ -1004,14 +1010,26 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
     var o = $('#ghOwner').value.trim(), r = $('#ghRepo').value.trim(), br = $('#ghBranch').value.trim() || 'data', pa = $('#ghPath').value.trim().replace(/^\/+/, '') || 'favourites.json';
     var tk = $('#ghToken').value.trim() || (GH && GH.token) || '';
     if (!o || !r) { ghSet('Enter the repository owner and name.', true); return; }
-    if (!tk) { ghSet('Paste your GitHub token.', true); return; }
     if (!/^[\w.\-\/]+$/.test(br)) { ghSet('The branch name has characters GitHub does not allow.', true); return; }
     GH = { owner: o, repo: r, branch: br, path: pa, token: tk }; store.set('gh', GH);
     ghSha = null; ghUi(); ghSync();
   }
+  function ghAuto() {
+    var host = location.hostname;
+    if (ghOn() || S.favs.length || !/\.github\.io$/i.test(host)) return;
+    var repo = location.pathname.split('/')[1]; if (!repo) return;
+    GH = { owner: host.split('.')[0], repo: repo, branch: 'data', path: 'favourites.json', token: '' };
+    ghGet().then(function (res) {
+      var d = res.data;
+      if (d && Array.isArray(d.favs) && d.favs.length && !S.favs.length) {
+        store.set('gh', GH); ghApply(d); ghUi();
+        ghSet('Loaded ' + S.favs.length + ' favourite' + (S.favs.length === 1 ? '' : 's') + ' from GitHub automatically (read-only). Add a token in Settings to save changes.');
+      } else GH = null;
+    }, function () { GH = null; });
+  }
   function ghInit() {
     ghUi();
-    if (ghOn()) ghSync();
+    if (ghOn()) ghSync(); else ghAuto();
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && ghOn() && Date.now() - ghLast > 30000) ghSync(); });
   }
 
