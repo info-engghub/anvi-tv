@@ -1,13 +1,19 @@
 {
  "app": "anvi-tv",
  "v": 1,
- "updatedAt": 1797070559295,
+ "updatedAt": 1797071937972,
  "favs": [
   {
    "u": "https://d1qkhu31k9gfli.cloudfront.net/v1/a801314f85894ba289029d23aae579a7/airt16KSW.m3u8",
    "n": "ETV Telugu HD (1080p)",
    "l": "https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_ETV_HD/images/LOGO_HD/image.png",
    "g": "Entertainment"
+  },
+  {
+   "u": "https://da86m1sqpm3o0.cloudfront.net/28072023/smil:maamovies.smil/chunklist_b2628000.m3u8",
+   "n": "Star Maa Movies HD (720p)",
+   "l": "https://dtil.tmsimg.com/assets/s143826_ld_h15_aa.png?lock=720x540",
+   "g": "Movies"
   },
   {
    "u": "https://n18syndication.akamaized.net/bpk-tv/News18_Tamil_Nadu_NW18_MOB/output01/master.m3u8",
@@ -92,12 +98,6 @@
    "n": "Tamil Janam (576p)",
    "l": "https://jiotvimages.cdn.jio.com/dare_images/images/Janam_Tamil.png",
    "g": "News"
-  },
-  {
-   "u": "https://da86m1sqpm3o0.cloudfront.net/28072023/smil:maamovies.smil/chunklist_b2628000.m3u8",
-   "n": "Star Maa Movies HD (720p)",
-   "l": "https://dtil.tmsimg.com/assets/s143826_ld_h15_aa.png?lock=720x540",
-   "g": "Movies"
   },
   {
    "u": "https://da86m1sqpm3o0.cloudfront.net/28072023/smil:starmaa1.smil/chunklist_b2628000.m3u8",
