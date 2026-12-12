@@ -1,6 +1,6 @@
 // Anvi TV service worker: keeps the app shell available offline.
 // Playlists are cached by the app itself (IndexedDB); video streams are never cached.
-const CACHE = 'anvi-tv-v13';
+const CACHE = 'anvi-tv-v15';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon-32.png', 'icons/apple-touch-icon.png'];
 const HLS = 'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';
 

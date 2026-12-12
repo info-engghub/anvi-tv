@@ -77,6 +77,9 @@ svg{display:block}
 /* list */
 .row{display:flex;align-items:center;margin:0 12px 8px;border-radius:14px;background:var(--surf);border:2px solid var(--line)}
 .row.sel{border-color:var(--accent);background:var(--surf2)}
+.row.hl{border-color:var(--accent);box-shadow:0 0 0 3px rgba(245,165,36,.35)}
+body[data-tab=favs] .rowmain{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.lphint{margin:0 16px 8px;font-size:13px;color:var(--muted)}
 .rowmain{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:10px 4px 10px 10px;text-align:left;min-height:68px}
 .logo{width:68px;height:44px;flex:none;border-radius:8px;background:#F2F4F8;color:#4A5370;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .logo img{max-width:100%;max-height:100%;object-fit:contain}
@@ -128,7 +131,7 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
 /* splash */
 #splash{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .3s}
 #splash.out{opacity:0;pointer-events:none}
-#splash .lg{width:88px;height:88px;border-radius:22px;background:var(--accent);color:var(--ink);display:flex;align-items:center;justify-content:center}
+#splash .lg{width:88px;height:88px;border-radius:22px}
 #splash h1{margin:0;font-size:36px}
 .bar{width:min(300px,70vw);height:8px;border-radius:4px;background:var(--surf2);overflow:hidden;margin-top:8px}
 .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:4px;transition:width .3s}
@@ -138,7 +141,8 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
   #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));column-gap:0}
   .more,.empty{grid-column:1/-1}
 }
-@media (max-width:400px){.brand i{display:none}}
+.appico{width:36px;height:36px;border-radius:9px;flex:none;display:block}
+@media (max-width:400px){.brand{gap:8px;font-size:19px}.appico{width:34px;height:34px}}
 .brand span{white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -146,14 +150,14 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
 <body data-tab="channels">
 
 <div id="splash" role="status" aria-live="polite">
-  <div class="lg"><svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8M12 18v3"/></svg></div>
+  <div class="lg"><img src="icons/icon-192.png" width="88" height="88" alt="" style="display:block;border-radius:22px"></div>
   <h1>Anvi TV</h1>
   <div class="bar"><i id="sbar"></i></div>
   <div id="stxt">Starting...</div>
 </div>
 
 <header class="top only-list">
-  <div class="brand"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8M12 18v3"/></svg></i><span>Anvi TV</span></div>
+  <div class="brand"><img class="appico" src="icons/icon-192.png" width="36" height="36" alt=""><span>Anvi TV</span></div>
   <label class="search">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="Search channels" aria-label="Search channels" autocomplete="off">
@@ -536,7 +540,7 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
     var sel = S.sel && S.sel.u === c.u;
     var f = isFav(c.u);
     var logo = c.l ? '<img src="' + esc(c.l) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{innerHTML:window.__tv}))">' : TV;
-    return '<div class="row' + (sel ? ' sel' : '') + '">' +
+    return '<div class="row' + (sel ? ' sel' : '') + (S.hl === c.u && reorderOn() ? ' hl' : '') + '">' +
       '<button class="rowmain" data-act="pick" data-i="' + i + '" aria-label="Play ' + esc(c.n) + '">' +
       '<span class="logo">' + logo + '</span>' +
       '<span class="meta"><b>' + esc(c.n) + '</b><small>' + esc(c.g || c.lang || '') + '</small></span></button>' +
@@ -558,6 +562,7 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
     view = filtered();
     var box = $('#list');
     $('#count').textContent = S.loading ? 'Loading channels...' : view.length + (view.length === 1 ? ' channel' : ' channels');
+    if (!S.reorder) S.hl = null;
     if (S.reorder && (S.tab !== 'favs' || S.favs.length < 2 || S.q.trim() || S.favCat !== 'all')) S.reorder = false;
     var rb = $('#reBtn');
     rb.hidden = !(S.tab === 'favs' && S.favs.length > 1 && !S.q.trim() && S.favCat === 'all');
@@ -748,6 +753,32 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
     load({ force: !ex });
   }
 
+  /* long press a favourite to start moving it */
+  var lpT = null, lpX = 0, lpY = 0, lpFired = false;
+  function lpClear() { if (lpT) { clearTimeout(lpT); lpT = null; } }
+  function lpStart(u) {
+    S.favCat = 'all'; if (S.q) { S.q = ''; $('#q').value = ''; }
+    S.reorder = true; S.hl = u;
+    var idx = S.favs.findIndex ? S.favs.findIndex(function (f) { return f.u === u; }) : 0;
+    S.limit = Math.max(S.limit, idx + 1 + PAGE);
+    if (navigator.vibrate) { try { navigator.vibrate(25); } catch (e) {} }
+    renderList();
+    var up = document.querySelector('.row.hl .mv:not([disabled])'); if (up) up.focus({ preventScroll: true });
+    var r = document.querySelector('.row.hl'); if (r && r.scrollIntoView) r.scrollIntoView({ block: 'center' });
+    $('#live').textContent = 'Move mode on. Use the arrows to move the channel, then press Done.';
+  }
+  $('#list').addEventListener('pointerdown', function (e) {
+    lpFired = false; lpClear();
+    if (S.tab !== 'favs' || reorderOn() || S.favs.length < 2 || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    var b = e.target.closest('.rowmain'); if (!b) return;
+    var f = view[+b.dataset.i]; if (!f) return;
+    lpX = e.clientX; lpY = e.clientY;
+    lpT = setTimeout(function () { lpT = null; lpFired = true; lpStart(f.u); }, 500);
+  });
+  $('#list').addEventListener('pointermove', function (e) { if (lpT && (Math.abs(e.clientX - lpX) > 10 || Math.abs(e.clientY - lpY) > 10)) lpClear(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { $('#list').addEventListener(t, function () { lpClear(); if (lpFired) setTimeout(function () { lpFired = false; }, 400); }); });
+  $('#list').addEventListener('contextmenu', function (e) { if (S.tab === 'favs' && e.target.closest('.rowmain')) e.preventDefault(); });
+  document.addEventListener('click', function (e) { if (lpFired) { lpFired = false; e.preventDefault(); e.stopPropagation(); } }, true);
   document.addEventListener('click', function (e) {
     var tab = e.target.closest('.tab');
     if (tab) {
@@ -776,7 +807,7 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
       case 'ghoff': GH = null; store.set('gh', null); ghUi(); ghSet('Disconnected. The file in GitHub was not changed.'); break;
       case 'backup': backup(); break;
       case 'restore': $('#restoreFile').click(); break;
-      case 'reorder': S.reorder = !S.reorder; renderList(); break;
+      case 'reorder': S.reorder = !S.reorder; if (!S.reorder) S.hl = null; renderList(); break;
       case 'up': move(+b.dataset.i, -1); break;
       case 'down': move(+b.dataset.i, 1); break;
       case 'full': enterFull(); break;
