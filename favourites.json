@@ -1,7 +1,7 @@
 {
  "app": "anvi-tv",
  "v": 1,
- "updatedAt": 1797071960561,
+ "updatedAt": 1797072051015,
  "favs": [
   {
    "u": "https://d1qkhu31k9gfli.cloudfront.net/v1/a801314f85894ba289029d23aae579a7/airt16KSW.m3u8",
@@ -20,6 +20,12 @@
    "n": "Star Maa Movies HD (720p)",
    "l": "https://dtil.tmsimg.com/assets/s143826_ld_h15_aa.png?lock=720x540",
    "g": "Movies"
+  },
+  {
+   "u": "https://raw.githubusercontent.com/amazeyourself/adaptive-streams/refs/heads/main/streams/in/YuppTV/ZeeTeluguHD.m3u8",
+   "n": "Zee Telugu HD (576p)",
+   "l": "https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_ZEE_TELUGU/images/LOGO_HD/LOGO_HD_image.png",
+   "g": "Entertainment"
   },
   {
    "u": "https://n18syndication.akamaized.net/bpk-tv/News18_Tamil_Nadu_NW18_MOB/output01/master.m3u8",
@@ -116,12 +122,6 @@
    "n": "Sun Gemini (576p)",
    "l": "https://sund-images.sunnxt.com/194396/300x300_SunGemini_194396_22c18c1e-7eb9-4855-9c4e-12e109911559.png",
    "g": "General"
-  },
-  {
-   "u": "https://raw.githubusercontent.com/amazeyourself/adaptive-streams/refs/heads/main/streams/in/YuppTV/ZeeTeluguHD.m3u8",
-   "n": "Zee Telugu HD (576p)",
-   "l": "https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_ZEE_TELUGU/images/LOGO_HD/LOGO_HD_image.png",
-   "g": "Entertainment"
   },
   {
    "u": "https://segment.yuppcdn.net/240122/kalaignartv/playlist.m3u8",
