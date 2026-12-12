@@ -43,22 +43,37 @@ svg{display:block}
 .live{position:absolute;left:10px;top:10px;font-size:12px;font-weight:700;background:var(--red);color:#fff;padding:3px 8px;border-radius:5px;z-index:2}
 #player.full .live{display:none}
 .tap{position:absolute;inset:0;z-index:1}
-#player:not(.full) .fc{display:none}
-.fc{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(#000a,#0000 28%,#0000 62%,#000b);transition:opacity .2s;pointer-events:none}
-#player.full:not(.ui) .fc{opacity:0}
-#player.full.ui .fc{opacity:1}
+#player:not(.full) .ftop{display:none}
+.fc{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(#0009,#0003 35%,#0003 55%,#000b);transition:opacity .2s;pointer-events:none;opacity:0}
+#player.ui .fc{opacity:1}
+#player.full .fc{background:linear-gradient(#000a,#0002 28%,#0002 62%,#000b)}
 .fc>*{pointer-events:auto}
-#player.full:not(.ui) .fc>*{pointer-events:none}
+#player:not(.ui) .fc>*{pointer-events:none}
+.fmid{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;gap:clamp(18px,8vw,44px);pointer-events:none!important}
+.fmid .cb{pointer-events:auto}
+#player:not(.ui) .fmid .cb{pointer-events:none}
+.fmid .cb svg{width:46%;height:46%}
+.fmid .cb{width:50px;height:50px}
+.fmid .cb.main{width:68px;height:68px}
+#player.full .fmid .cb{width:64px;height:64px}
+#player.full .fmid .cb.main{width:88px;height:88px}
+.msg:not([hidden])~.fc .fmid{display:none}
+.fbar .cb.sm{width:44px;height:44px}
+.fbar .cb.sm svg{width:22px;height:22px}
+.fspace{flex:1}
+#player.full .expbtn{display:none}
+#player.ui .pausedtag{display:none}
 .ftop{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left))}
 .back{height:44px;padding:0 16px 0 10px;border-radius:12px;background:#1B2030cc;border:2px solid var(--line2);display:flex;align-items:center;gap:6px;font-weight:600;font-size:16px}
 .ftitle{flex:1;min-width:0}
 .ftitle b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ftitle small{color:#cdd3e0;font-size:13px}
 .badge{font-size:12px;font-weight:700;background:var(--red);color:#fff;padding:3px 8px;border-radius:5px}
-.fbar{display:flex;align-items:center;justify-content:center;gap:18px;padding:0 16px calc(18px + env(safe-area-inset-bottom))}
+.fbar{margin-top:auto;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:0 10px 8px}
+#player.full .fbar{padding:0 calc(18px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}
 .cb{width:56px;height:56px;border-radius:50%;background:#1B2030cc;border:2px solid var(--line2);display:flex;align-items:center;justify-content:center}
 .cb.main{width:72px;height:72px;background:var(--accent);color:var(--ink);border-color:var(--accent)}
-.favind{width:56px;height:56px;border-radius:50%;border:2px dashed var(--line2);color:var(--accent);display:flex;align-items:center;justify-content:center}
+.favind{width:44px;height:44px;border-radius:50%;border:2px dashed var(--line2);color:var(--accent);display:flex;align-items:center;justify-content:center}
 .msg{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px;background:#000c;font-size:15px;line-height:1.4}
 .msg b{font-size:17px}
 .msg .btns{display:flex;gap:10px}
@@ -66,7 +81,6 @@ svg{display:block}
 @keyframes sp{to{transform:rotate(360deg)}}
 .pvmeta{display:flex;align-items:center;gap:12px;padding:10px 16px 0}
 .pvmeta div{flex:1;min-width:0}
-.pvplay{width:48px;height:48px;flex:none;background:var(--accent);color:var(--ink);border-color:var(--accent)}
 .pausedtag{position:absolute;left:10px;bottom:10px;z-index:2;font-size:12px;font-weight:700;background:#000b;color:#fff;padding:3px 8px;border-radius:5px;pointer-events:none}
 #player.full .pausedtag{display:none}
 .pvmeta small{font-size:13px;color:var(--muted)}
@@ -91,6 +105,7 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
 .meta small{display:block;font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .star{width:48px;height:48px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--muted);margin-right:2px}
 .star[aria-pressed=true]{color:var(--accent)}
+.star.locked{color:var(--accent);opacity:.9;pointer-events:none}
 .more,.empty{padding:20px 16px;text-align:center;color:var(--muted);font-size:15px;line-height:1.5}
 .empty b{display:block;color:var(--text);font-size:17px;margin-bottom:6px}
 .empty .btn{margin-top:12px}
@@ -190,24 +205,24 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
         <div class="ftitle"><b id="fName"></b><small id="fGroup"></small></div>
         <span class="badge">LIVE</span>
       </div>
-      <div class="fbar">
+      <div class="fmid">
         <button class="cb" data-act="prev" aria-label="Previous channel"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
         <button class="cb main" data-act="toggle" id="ppBtn" aria-label="Pause">
           <svg id="icPause" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
           <svg id="icPlay" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><path d="M7 4l13 8-13 8z"/></svg>
         </button>
         <button class="cb" data-act="next" aria-label="Next channel"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
-        <button class="cb" data-act="mute" id="muteBtn" aria-label="Mute"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="mutePath" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg></button>
-        <div class="favind" id="favInd" role="img" aria-label="In your favourites. Change this from the channel list." hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></div>
+      </div>
+      <div class="fbar">
+        <button class="cb sm" data-act="mute" id="muteBtn" aria-label="Mute"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="mutePath" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg></button>
+        <span class="fspace"></span>
+        <div class="favind" id="favInd" role="img" aria-label="In your favourites. Change this from the channel list." hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></div>
+        <button class="cb sm expbtn" data-act="full" aria-label="Full screen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
     </div>
   </div>
   <div class="pvmeta">
     <div><small id="pvGroup"></small><b id="pvName"></b></div>
-    <button class="cb pvplay" data-act="toggle" id="ppBtn2" aria-label="Pause">
-      <svg id="icPause2" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
-      <svg id="icPlay2" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><path d="M7 4l13 8-13 8z"/></svg>
-    </button>
     <button class="btn" data-act="full"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button>
   </div>
 </section>
@@ -548,7 +563,7 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
       '<button class="rowmain" data-act="pick" data-i="' + i + '" aria-label="Play ' + esc(c.n) + '">' +
       '<span class="logo">' + logo + '</span>' +
       '<span class="meta"><b>' + esc(c.n) + '</b><small>' + esc(c.g || c.lang || '') + '</small></span></button>' +
-      (reorderOn() ? moveBtns(c, i) : '<button class="star" data-act="fav" data-i="' + i + '" aria-pressed="' + f + '" aria-label="' + (f ? 'Remove ' : 'Add ') + esc(c.n) + (f ? ' from favourites' : ' to favourites') + '">' + STAR.replace('FILL', f ? 'currentColor' : 'none') + '</button>') + '</div>';
+      (reorderOn() ? moveBtns(c, i) : S.tab === 'favs' ? '<span class="star locked" role="img" aria-label="' + esc(c.n) + ' is a favourite. To remove it, use the Channels tab.">' + STAR.replace('FILL', 'currentColor') + '</span>' : '<button class="star" data-act="fav" data-i="' + i + '" aria-pressed="' + f + '" aria-label="' + (f ? 'Remove ' : 'Add ') + esc(c.n) + (f ? ' from favourites' : ' to favourites') + '">' + STAR.replace('FILL', f ? 'currentColor' : 'none') + '</button>') + '</div>';
   }
   function emptyHtml() {
     if (S.loading) return '<div class="empty">Loading channels...</div>';
@@ -672,9 +687,8 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
     S.playing = p;
     hid($('#icPause'), !p); hid($('#icPlay'), p);
     $('#ppBtn').setAttribute('aria-label', p ? 'Pause' : 'Play');
-    hid($('#icPause2'), !p); hid($('#icPlay2'), p);
-    $('#ppBtn2').setAttribute('aria-label', p ? 'Pause' : 'Play');
     $('#pausedTag').hidden = p || !S.sel;
+    if (S.sel) { if (!p) { player.classList.add('ui'); clearTimeout(uiT); } else showUi(); }
   }
   function select(c) { S.sel = c; renderPreview(); renderList(); play(c); }
   function step(d) {
@@ -684,7 +698,7 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
     for (var k = 0; k < list.length; k++) if (S.sel && list[k].u === S.sel.u) { i = k; break; }
     select(list[(i + d + list.length) % list.length]);
   }
-  function showUi() { player.classList.add('ui'); clearTimeout(uiT); uiT = setTimeout(function () { player.classList.remove('ui'); }, 3500); }
+  function showUi() { player.classList.add('ui'); clearTimeout(uiT); uiT = setTimeout(function () { if (S.playing && S.sel) player.classList.remove('ui'); }, 3500); }
   function enterFull() {
     if (S.full || !S.sel) return;
     S.full = true;
@@ -706,8 +720,7 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
   window.addEventListener('popstate', function () { if (S.full) exitFull(true); });
   document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && S.full) exitFull(); });
   $('#tap').addEventListener('click', function () {
-    if (S.full) { if (player.classList.contains('ui')) player.classList.remove('ui'); else showUi(); }
-    else enterFull();
+    if (player.classList.contains('ui') && S.playing) { player.classList.remove('ui'); clearTimeout(uiT); } else showUi();
   });
 
   /* ---------- clicks ---------- */
@@ -856,7 +869,7 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
     var act = b.dataset.act, c = b.dataset.i != null ? view[+b.dataset.i] : null;
     switch (act) {
       case 'pick': if (c) { if (S.sel && S.sel.u === c.u) enterFull(); else select(c); } break;
-      case 'fav': if (c) { toggleFav(c); renderPreview(); renderList(); } break;
+      case 'fav': if (c && S.tab !== 'favs') { toggleFav(c); renderPreview(); renderList(); } break;
       case 'sleep': S.sleep = +b.dataset.m; store.set('sleepSet', true); lastInput = Date.now(); save(); renderSettings(); break;
       case 'resume': if (S.sel) play(S.sel); break;
       case 'ssresume': cancelExit(); if (S.sel) play(S.sel); break;
