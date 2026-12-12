@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Anvi TV">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Anvi TV</title>
 <style>
 :root{--bg:#0F1117;--surf:#1B2030;--surf2:#232A3D;--line:#2A3144;--line2:#3A4260;--text:#F2F4F8;--muted:#9AA3B5;--accent:#F5A524;--ink:#14110A;--red:#E5484D}
@@ -30,7 +30,11 @@ svg{display:block}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;height:40px;padding:0 16px;border-radius:20px;font-size:15px;font-weight:600;border:1px dashed var(--line2)}
 .chip[aria-pressed=true]{background:var(--accent);color:var(--ink);border:1px solid var(--accent)}
-.count{padding:0 16px 8px;font-size:14px;color:var(--muted)}
+.countbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px 8px;min-height:40px;font-size:14px;color:var(--muted)}
+.mv{width:44px;height:48px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--text)}
+.mv:disabled{opacity:.3}
+.mvs{display:flex;align-items:center;margin-right:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* preview + player */
 #pv{position:sticky;top:0;z-index:20;background:var(--bg);padding:0 0 10px}
 #player{position:relative;width:100%;aspect-ratio:16/9;max-height:38dvh;background:#000;overflow:hidden}
@@ -62,8 +66,11 @@ svg{display:block}
 @keyframes sp{to{transform:rotate(360deg)}}
 .pvmeta{display:flex;align-items:center;gap:12px;padding:10px 16px 0}
 .pvmeta div{flex:1;min-width:0}
+.pvplay{width:48px;height:48px;flex:none;background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.pausedtag{position:absolute;left:10px;bottom:10px;z-index:2;font-size:12px;font-weight:700;background:#000b;color:#fff;padding:3px 8px;border-radius:5px;pointer-events:none}
+#player.full .pausedtag{display:none}
 .pvmeta small{font-size:13px;color:var(--muted)}
-.pvmeta b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pvmeta b{font-size:17px;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .btn{height:44px;padding:0 18px;border-radius:12px;font-size:16px;font-weight:700;background:var(--accent);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .btn.ghost{background:transparent;color:var(--text);border:2px solid var(--line2);font-weight:600}
 .btn.sm{height:40px;padding:0 14px;font-size:15px}
@@ -88,11 +95,25 @@ svg{display:block}
 .add{display:flex;gap:8px;margin-bottom:10px}
 .add input{flex:1;min-width:0;height:48px;padding:0 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line2);color:var(--text);font-size:16px}
 .err{color:#FF8A8A;font-size:14px;margin:0 0 10px}
-.pl{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:var(--bg);border:2px solid var(--line);margin-bottom:8px}
+.pl{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px;border-radius:12px;background:var(--bg);border:2px solid var(--line);margin-bottom:8px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ico{width:40px;height:40px;flex:none;border-radius:10px;border:2px solid var(--line2);display:flex;align-items:center;justify-content:center;color:var(--text)}
+.plin{width:100%;height:44px;padding:0 12px;border-radius:10px;background:var(--surf);border:1px solid var(--line2);color:var(--text);font-size:16px}
+.fld{display:block;margin:0 0 10px;font-size:14px;color:var(--muted)}
+.fld input{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line2);color:var(--text);font-size:16px}
+details.setup{margin:0 0 12px}
+details.setup summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--accent)}
+.steps{margin:0 0 12px;padding-left:20px;font-size:14px;line-height:1.5;color:var(--muted)}
 .pl.on{border-color:var(--accent)}
 .pl .meta b{-webkit-line-clamp:1}
 .preset{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .top-tabs{display:none}
+#sleepWarn{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));max-width:406px;margin:0 auto;z-index:150;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--surf2);border:2px solid var(--accent);box-shadow:0 8px 24px #0008}
+#sleepScreen{position:fixed;inset:0;z-index:300;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;color:#cfd5e2}
+#sleepScreen b{font-size:20px;color:#fff}
+#sleepScreen span{font-size:16px;line-height:1.5;max-width:340px}
+#sleepScreen .row2{display:flex;gap:10px;margin-top:8px}
+#sleepWarn span{flex:1;font-size:15px;line-height:1.35}
 /* bottom nav */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:#161A24;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tab{flex:1;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--muted)}
@@ -138,12 +159,18 @@ body[data-tab=favs] .only-channels{display:none!important}
   <div id="player">
     <video id="video" playsinline autoplay></video>
     <span class="live">LIVE</span>
+    <span class="pausedtag" id="pausedTag" hidden>Paused</span>
     <div class="tap" id="tap"></div>
     <div class="spin" id="spin" hidden></div>
     <div class="msg" id="msg" hidden>
       <b>Channel unavailable</b>
       <span id="msgtxt">This stream could not be played.</span>
       <div class="btns"><button class="btn sm" data-act="retry">Try again</button><button class="btn sm ghost" data-act="next">Next channel</button></div>
+    </div>
+    <div class="msg" id="sleepMsg" hidden>
+      <b>Stopped to save data</b>
+      <span>Playback stopped because the app was not used for a while.</span>
+      <div class="btns"><button class="btn sm" data-act="resume">Resume</button></div>
     </div>
     <div class="fc">
       <div class="ftop">
@@ -165,6 +192,10 @@ body[data-tab=favs] .only-channels{display:none!important}
   </div>
   <div class="pvmeta">
     <div><small id="pvGroup"></small><b id="pvName"></b></div>
+    <button class="cb pvplay" data-act="toggle" id="ppBtn2" aria-label="Pause">
+      <svg id="icPause2" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+      <svg id="icPlay2" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><path d="M7 4l13 8-13 8z"/></svg>
+    </button>
     <button class="btn" data-act="full"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button>
   </div>
 </section>
@@ -173,7 +204,8 @@ body[data-tab=favs] .only-channels{display:none!important}
   <div class="only-channels only-list">
     <div class="chips" id="chips" role="group" aria-label="Language filter"></div>
   </div>
-  <div class="count only-list" id="count"></div>
+  <div class="countbar only-list"><span id="count"></span><button class="btn sm ghost" id="reBtn" data-act="reorder" aria-pressed="false" hidden>Reorder</button></div>
+  <div class="sr" id="live" aria-live="polite"></div>
   <div id="list" class="only-list"></div>
 
   <div id="settings" class="only-settings">
@@ -187,15 +219,60 @@ body[data-tab=favs] .only-channels{display:none!important}
       </div>
       <p class="err" id="urlErr" role="alert" hidden></p>
       <div id="pls"></div>
+      <p id="plMsg" role="status" style="margin:0 0 8px;color:var(--accent)"></p>
       <div class="preset">
         <button class="btn sm ghost" data-act="preset" data-u="https://iptv-org.github.io/iptv/languages/tam.m3u">+ Tamil list</button>
         <button class="btn sm ghost" data-act="preset" data-u="https://iptv-org.github.io/iptv/languages/tel.m3u">+ Telugu list</button>
       </div>
     </section>
     <section class="sec">
+      <h2>Sleep timer</h2>
+      <p>Stops the stream if you don't touch the app for the time you choose. This saves mobile data if you fall asleep or leave it playing. Any tap or key press starts the count again, and you get a warning one minute before it stops.</p>
+      <div class="preset" id="sleepBtns" style="margin:0"></div>
+      <p id="sleepNote" style="margin:10px 0 10px"></p>
+      <button class="btn sm" id="sleepCloseBtn" data-act="sleepclose" aria-pressed="true">Close the app after stopping: On</button>
+      <p style="margin:10px 0 0">After the sleep timer stops the stream, the app closes itself so the screen and device can go to standby and save power. If the browser does not allow this, you will see a black screen asking you to close the app.</p>
+    </section>
+    <section class="sec">
       <h2>Channel list</h2>
       <p id="stat">-</p>
       <button class="btn" data-act="refresh">Refresh channels</button>
+    </section>
+    <section class="sec" id="ghSec">
+      <h2>Sync favourites to GitHub</h2>
+      <p>Saves your favourites and their order in a JSON file in your GitHub repository, so they come back on any phone and after a reinstall. Needs a GitHub token (a password just for this repository).</p>
+      <details class="setup" id="ghDetails">
+        <summary>Set up sync</summary>
+        <ol class="steps">
+          <li>On github.com open Settings, Developer settings, Personal access tokens, Fine-grained tokens, then Generate new token.</li>
+          <li>Under Repository access choose Only select repositories and pick this app's repository.</li>
+          <li>Under Permissions, Repository permissions, set Contents to Read and write.</li>
+          <li>Generate the token, copy it and paste it below.</li>
+        </ol>
+        <label class="fld">Repository owner<input id="ghOwner" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="your-github-name"></label>
+        <label class="fld">Repository name<input id="ghRepo" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="anvi-tv"></label>
+        <label class="fld">Branch for the data file<input id="ghBranch" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="data"></label>
+        <label class="fld">File name<input id="ghPath" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="favourites.json"></label>
+        <label class="fld">Token<input id="ghToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_..."></label>
+        <p style="margin:0 0 12px;font-size:13px">The token is kept only on this phone and is not included in backups. The default branch "data" is created for you and is not published, so saving does not rebuild your site. If the repository is public, anyone can read the file.</p>
+      </details>
+      <div class="acts">
+        <button class="btn sm" data-act="ghsave">Save and sync</button>
+        <button class="btn sm ghost" data-act="ghsync" id="ghSyncBtn" hidden>Sync now</button>
+        <button class="btn sm ghost" data-act="ghoff" id="ghOffBtn" hidden>Disconnect</button>
+      </div>
+      <p id="ghStat" role="status" style="margin:12px 0 0">Not connected.</p>
+    </section>
+    <section class="sec">
+      <h2>Backup</h2>
+      <p>Your favourites, their order, language choices and links are saved on this phone. Make a backup file to keep them safe, or to move them to another phone or a new web address.</p>
+      <div class="preset" style="margin:0 0 10px">
+        <button class="btn sm" data-act="backup">Download backup</button>
+        <button class="btn sm ghost" data-act="restore">Restore from file</button>
+      </div>
+      <input id="restoreFile" type="file" accept=".json,application/json" hidden>
+      <p id="bkMsg" role="status" style="margin:0"></p>
+      <p id="stWarn" class="err" style="margin:10px 0 0" hidden>This browser is not saving data (private mode?). Favourites will be lost when you close the app.</p>
     </section>
     <section class="sec" id="installSec" hidden>
       <h2>Install</h2>
@@ -208,6 +285,17 @@ body[data-tab=favs] .only-channels{display:none!important}
     </section>
   </div>
 </main>
+
+<div id="sleepScreen" role="alertdialog" aria-label="Playback stopped" hidden>
+  <b id="ssTitle">Playback stopped to save data</b>
+  <span id="ssTxt"></span>
+  <div class="row2"><button class="btn" data-act="ssresume">Resume</button><button class="btn ghost" id="ssStay" data-act="ssstay">Stay open</button></div>
+</div>
+
+<div id="sleepWarn" role="status" hidden>
+  <span id="sleepWarnTxt">Still watching?</span>
+  <button class="btn sm" data-act="keep">Keep watching</button>
+</div>
 
 <nav class="tabs" aria-label="Main">
   <button class="tab" data-tab="channels"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Channels</button>
@@ -224,6 +312,8 @@ body[data-tab=favs] .only-channels{display:none!important}
   var LANGS = ['Tamil', 'Telugu', 'Hindi', 'Malayalam', 'Kannada', 'English'];
   var CODE = { tam: 'Tamil', tel: 'Telugu', hin: 'Hindi', mal: 'Malayalam', kan: 'Kannada', eng: 'English' };
   var PAGE = 60;
+  var SLEEPS = [0, 1, 15, 30, 40, 60, 120, 180, 240];
+  function fmtMin(m) { return m < 60 ? m + (m === 1 ? ' minute' : ' minutes') : (m / 60) + (m === 60 ? ' hour' : ' hours'); }
   var STAR = '<svg width="26" height="26" viewBox="0 0 24 24" fill="FILL" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
   var TV = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>';
 
@@ -237,10 +327,17 @@ body[data-tab=favs] .only-channels{display:none!important}
     langs: store.get('langs', ['Tamil', 'Telugu']),
     allLangs: store.get('allLangs', false),
     pls: store.get('pls', [{ id: 'p1', url: DEFAULT_URL, active: true }]),
-    tab: 'channels', q: '', sel: null, full: false, playing: true, muted: false,
+    editId: null, editErr: '', favsAt: store.get('favsAt', 0), tab: 'channels', sleep: store.get('sleepSet', false) ? store.get('sleep', 40) : 40, sleepClose: store.get('sleepClose', true) !== false, stopped: false, reorder: false, q: '', sel: null, full: false, playing: true, muted: false,
     channels: [], loading: true, err: '', limit: PAGE, info: { n: 0, links: 0, t: 0 }
   };
-  function save() { store.set('favs', S.favs); store.set('langs', S.langs); store.set('allLangs', S.allLangs); store.set('pls', S.pls); }
+  var hadSaved = false;
+  try { hadSaved = localStorage.getItem('favs') !== null; } catch (e) {}
+  var storageOk = (function () { try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); return true; } catch (e) { return false; } })();
+  function prefs() { return { app: 'anvi-tv', v: 1, favs: S.favs, langs: S.langs, allLangs: S.allLangs, pls: S.pls, sleep: S.sleep, sleepClose: S.sleepClose, t: Date.now() }; }
+  function save() {
+    store.set('favs', S.favs); store.set('langs', S.langs); store.set('allLangs', S.allLangs); store.set('pls', S.pls); store.set('sleep', S.sleep); store.set('sleepClose', S.sleepClose);
+    idbSet('__prefs', prefs());   // second copy, kept in IndexedDB
+  }
 
   /* ---------- cache for playlists (IndexedDB) ---------- */
   function idb() {
@@ -356,10 +453,11 @@ body[data-tab=favs] .only-channels{display:none!important}
   /* ---------- lists ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function isFav(u) { return S.favs.some(function (f) { return f.u === u; }); }
+  function touchFavs() { S.favsAt = Date.now(); store.set('favsAt', S.favsAt); if (window.__ghPush) window.__ghPush(); }
   function toggleFav(c) {
     if (isFav(c.u)) S.favs = S.favs.filter(function (f) { return f.u !== c.u; });
     else S.favs.push({ u: c.u, n: c.n, l: c.l, g: c.g });
-    save();
+    save(); touchFavs();
   }
   var view = [];
   function filtered() {
@@ -372,6 +470,23 @@ body[data-tab=favs] .only-channels{display:none!important}
     if (q) a = a.filter(function (c) { return c.n.toLowerCase().indexOf(q) >= 0; });
     return a;
   }
+  function reorderOn() { return S.reorder && S.tab === 'favs' && !S.q.trim() && S.favs.length > 1; }
+  function moveBtns(c, i) {
+    var last = S.favs.length - 1;
+    return '<span class="mvs">' +
+      '<button class="mv" data-act="up" data-i="' + i + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="Move ' + esc(c.n) + ' up"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>' +
+      '<button class="mv" data-act="down" data-i="' + i + '"' + (i === last ? ' disabled' : '') + ' aria-label="Move ' + esc(c.n) + ' down"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></span>';
+  }
+  function move(i, d) {
+    var j = i + d;
+    if (j < 0 || j >= S.favs.length) return;
+    var t = S.favs[i]; S.favs[i] = S.favs[j]; S.favs[j] = t;
+    save(); touchFavs(); renderList();
+    $('#live').textContent = t.n + ' moved to position ' + (j + 1) + ' of ' + S.favs.length;
+    var btn = document.querySelector('[data-act="' + (d < 0 ? 'up' : 'down') + '"][data-i="' + j + '"]');
+    if (btn && btn.disabled) btn = document.querySelector('[data-act="' + (d < 0 ? 'down' : 'up') + '"][data-i="' + j + '"]');
+    if (btn) btn.focus();
+  }
   function row(c, i) {
     var sel = S.sel && S.sel.u === c.u;
     var f = isFav(c.u);
@@ -380,7 +495,7 @@ body[data-tab=favs] .only-channels{display:none!important}
       '<button class="rowmain" data-act="pick" data-i="' + i + '" aria-label="Play ' + esc(c.n) + '">' +
       '<span class="logo">' + logo + '</span>' +
       '<span class="meta"><b>' + esc(c.n) + '</b><small>' + esc(c.g || c.lang || '') + '</small></span></button>' +
-      '<button class="star" data-act="fav" data-i="' + i + '" aria-pressed="' + f + '" aria-label="' + (f ? 'Remove ' : 'Add ') + esc(c.n) + (f ? ' from favourites' : ' to favourites') + '">' + STAR.replace('FILL', f ? 'currentColor' : 'none') + '</button></div>';
+      (reorderOn() ? moveBtns(c, i) : '<button class="star" data-act="fav" data-i="' + i + '" aria-pressed="' + f + '" aria-label="' + (f ? 'Remove ' : 'Add ') + esc(c.n) + (f ? ' from favourites' : ' to favourites') + '">' + STAR.replace('FILL', f ? 'currentColor' : 'none') + '</button>') + '</div>';
   }
   function emptyHtml() {
     if (S.loading) return '<div class="empty">Loading channels...</div>';
@@ -396,6 +511,12 @@ body[data-tab=favs] .only-channels{display:none!important}
     view = filtered();
     var box = $('#list');
     $('#count').textContent = S.loading ? 'Loading channels...' : view.length + (view.length === 1 ? ' channel' : ' channels');
+    if (S.reorder && (S.tab !== 'favs' || S.favs.length < 2 || S.q.trim())) S.reorder = false;
+    var rb = $('#reBtn');
+    rb.hidden = !(S.tab === 'favs' && S.favs.length > 1 && !S.q.trim());
+    rb.textContent = S.reorder ? 'Done' : 'Reorder';
+    rb.setAttribute('aria-pressed', S.reorder ? 'true' : 'false');
+    rb.className = 'btn sm' + (S.reorder ? '' : ' ghost');
     if (!view.length) { box.innerHTML = emptyHtml(); return; }
     var html = '';
     var n = Math.min(view.length, S.limit);
@@ -421,11 +542,28 @@ body[data-tab=favs] .only-channels{display:none!important}
   }
   function plName(u) { var s = u.split('?')[0].split('/').filter(Boolean); return s[s.length - 1] || u; }
   function renderSettings() {
-    $('#pls').innerHTML = S.pls.map(function (p) {
-      return '<div class="pl' + (p.active ? ' on' : '') + '"><div class="meta"><b>' + esc(plName(p.url)) + '</b><small>' + esc(p.url) + '</small></div>' +
+    var typing = S.editId && document.activeElement && document.activeElement.id === 'plEdit';
+    if (!typing) $('#pls').innerHTML = S.pls.map(function (p) {
+      var nm = plName(p.url);
+      if (S.editId === p.id) {
+        return '<div class="pl on"><label class="meta"><b>Edit link</b><input class="plin" id="plEdit" type="url" inputmode="url" value="' + esc(p.url) + '" aria-label="Playlist link" autocomplete="off" autocapitalize="off" spellcheck="false"></label>' +
+          (S.editErr ? '<div class="err" role="alert" style="margin:0">' + esc(S.editErr) + '</div>' : '') +
+          '<div class="acts"><button class="btn sm" data-act="editsave" data-id="' + p.id + '">Save</button><button class="btn sm ghost" data-act="editcancel">Cancel</button></div></div>';
+      }
+      return '<div class="pl' + (p.active ? ' on' : '') + '"><div class="meta"><b>' + esc(nm) + '</b><small>' + esc(p.url) + '</small></div><div class="acts">' +
         '<button class="btn sm' + (p.active ? '' : ' ghost') + '" data-act="use" data-id="' + p.id + '" aria-pressed="' + p.active + '">' + (p.active ? 'In use' : 'Use') + '</button>' +
-        (S.pls.length > 1 ? '<button class="btn sm ghost" data-act="rm" data-id="' + p.id + '" aria-label="Remove ' + esc(plName(p.url)) + '">Remove</button>' : '') + '</div>';
+        '<button class="btn sm ghost" data-act="edit" data-id="' + p.id + '" aria-label="Edit ' + esc(nm) + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>Edit</button>' +
+        '<button class="ico" data-act="copy" data-id="' + p.id + '" aria-label="Copy link of ' + esc(nm) + '" title="Copy link"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></button>' +
+        (S.pls.length > 1 ? '<button class="btn sm ghost" data-act="rm" data-id="' + p.id + '" aria-label="Remove ' + esc(nm) + '">Remove</button>' : '') + '</div></div>';
     }).join('');
+    $('#sleepBtns').innerHTML = SLEEPS.map(function (m) {
+      var lab = m === 0 ? 'Off' : m === 1 ? '1 min (test)' : m < 60 ? m + ' min' : (m / 60) + (m === 60 ? ' hour' : ' hours');
+      return '<button class="chip" data-act="sleep" data-m="' + m + '" aria-pressed="' + (S.sleep === m) + '">' + lab + '</button>';
+    }).join('');
+    $('#sleepNote').textContent = S.sleep ? 'Playback will stop after ' + fmtMin(S.sleep) + ' without any input.' : 'Sleep timer is off. Streams keep playing until you stop them.';
+    var cb = $('#sleepCloseBtn'); cb.setAttribute('aria-pressed', S.sleepClose ? 'true' : 'false');
+    cb.textContent = 'Close the app after stopping: ' + (S.sleepClose ? 'On' : 'Off');
+    cb.className = 'btn sm' + (S.sleepClose ? '' : ' ghost');
     var t = S.info.t ? new Date(S.info.t).toLocaleString() : 'never';
     $('#stat').textContent = S.info.n + ' channels from ' + S.info.links + ' link' + (S.info.links === 1 ? '' : 's') + '. Updated: ' + t + '.';
   }
@@ -452,6 +590,7 @@ body[data-tab=favs] .only-channels{display:none!important}
   function destroy() { if (hls) { try { hls.destroy(); } catch (e) {} hls = null; } video.removeAttribute('src'); video.load(); }
   function play(c) {
     destroy();
+    S.stopped = false; lastInput = Date.now(); $('#sleepMsg').hidden = true; hideWarn();
     $('#msg').hidden = true; $('#spin').hidden = false;
     video.muted = S.muted;
     if (location.protocol === 'https:' && /^http:\/\//i.test(c.u)) { fail('This channel uses an insecure (http) link, which a secure web app cannot play.'); return; }
@@ -468,13 +607,18 @@ body[data-tab=favs] .only-channels{display:none!important}
   }
   video.addEventListener('playing', function () { $('#spin').hidden = true; $('#msg').hidden = true; setPlaying(true); });
   video.addEventListener('waiting', function () { if (!$('#msg').hidden) return; $('#spin').hidden = false; });
-  video.addEventListener('pause', function () { setPlaying(false); });
+  var pausedAt = 0;
+  video.addEventListener('pause', function () { pausedAt = Date.now(); setPlaying(false); });
   video.addEventListener('play', function () { setPlaying(true); });
   video.addEventListener('error', function () { if (video.getAttribute('src')) fail(); });
+  function hid(el, h) { if (h) el.setAttribute('hidden', ''); else el.removeAttribute('hidden'); }   // SVG elements have no .hidden property
   function setPlaying(p) {
     S.playing = p;
-    $('#icPause').hidden = !p; $('#icPlay').hidden = p;
+    hid($('#icPause'), !p); hid($('#icPlay'), p);
     $('#ppBtn').setAttribute('aria-label', p ? 'Pause' : 'Play');
+    hid($('#icPause2'), !p); hid($('#icPlay2'), p);
+    $('#ppBtn2').setAttribute('aria-label', p ? 'Pause' : 'Play');
+    $('#pausedTag').hidden = p || !S.sel;
   }
   function select(c) { S.sel = c; renderPreview(); renderList(); play(c); }
   function step(d) {
@@ -515,6 +659,37 @@ body[data-tab=favs] .only-channels{display:none!important}
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; $('#installSec').hidden = false; });
   window.addEventListener('appinstalled', function () { $('#installSec').hidden = true; });
 
+  function saveEdit(id) {
+    var inp = $('#plEdit'), u = inp ? inp.value.trim() : '';
+    if (!/^https?:\/\/\S+$/i.test(u)) { S.editErr = 'Enter a full link that starts with http:// or https://'; renderSettings(); return; }
+    if (S.pls.some(function (x) { return x.id !== id && x.url === u; })) { S.editErr = 'This link is already added.'; renderSettings(); return; }
+    var p = S.pls.filter(function (x) { return x.id === id; })[0];
+    if (!p) { S.editId = null; renderSettings(); return; }
+    var changed = p.url !== u; p.url = u; S.editId = null; S.editErr = ''; save(); renderSettings();
+    plMsg(changed ? 'Link updated.' : 'No changes.');
+    if (changed && p.active) load({ force: true });
+  }
+  var plMsgT = null;
+  function plMsg(t) { var e = $('#plMsg'); e.textContent = t; clearTimeout(plMsgT); plMsgT = setTimeout(function () { e.textContent = ''; }, 2500); }
+  function copyFallback(t) {
+    try {
+      var ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, t.length);
+      var ok = document.execCommand('copy'); ta.remove(); return ok;
+    } catch (e) { return false; }
+  }
+  function copyLink(id) {
+    var p = S.pls.filter(function (x) { return x.id === id; })[0]; if (!p) return;
+    var done = function (ok) { plMsg(ok ? 'Link copied.' : 'Could not copy. Press and hold the link to copy it.'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(p.url).then(function () { done(true); }, function () { done(copyFallback(p.url)); });
+    else done(copyFallback(p.url));
+  }
+  $('#pls').addEventListener('keydown', function (e) {
+    if (e.target.id !== 'plEdit') return;
+    if (e.key === 'Enter') { e.preventDefault(); saveEdit(S.editId); }
+    else if (e.key === 'Escape') { S.editId = null; S.editErr = ''; renderSettings(); }
+  });
   function showErr(t) { var e = $('#urlErr'); e.textContent = t || ''; e.hidden = !t; }
   function addLink(u) {
     u = (u || '').trim();
@@ -530,7 +705,7 @@ body[data-tab=favs] .only-channels{display:none!important}
     var tab = e.target.closest('.tab');
     if (tab) {
       if (S.full) exitFull();
-      S.tab = tab.dataset.tab; S.limit = PAGE; render(); window.scrollTo(0, 0); return;
+      S.tab = tab.dataset.tab; S.limit = PAGE; S.reorder = false; render(); window.scrollTo(0, 0); return;
     }
     var b = e.target.closest('[data-act]');
     if (!b) return;
@@ -538,9 +713,29 @@ body[data-tab=favs] .only-channels{display:none!important}
     switch (act) {
       case 'pick': if (c) { if (S.sel && S.sel.u === c.u) enterFull(); else select(c); } break;
       case 'fav': if (c) { toggleFav(c); renderPreview(); renderList(); } break;
+      case 'sleep': S.sleep = +b.dataset.m; store.set('sleepSet', true); lastInput = Date.now(); save(); renderSettings(); break;
+      case 'resume': if (S.sel) play(S.sel); break;
+      case 'ssresume': cancelExit(); if (S.sel) play(S.sel); break;
+      case 'ssstay': cancelExit(); $('#sleepMsg').hidden = false; break;
+      case 'sleepclose': S.sleepClose = !S.sleepClose; save(); renderSettings(); break;
+      case 'keep': bump(); break;
+      case 'ghsave': ghSave(); break;
+      case 'ghsync': ghSync(); break;
+      case 'ghoff': GH = null; store.set('gh', null); ghUi(); ghSet('Disconnected. The file in GitHub was not changed.'); break;
+      case 'backup': backup(); break;
+      case 'restore': $('#restoreFile').click(); break;
+      case 'reorder': S.reorder = !S.reorder; renderList(); break;
+      case 'up': move(+b.dataset.i, -1); break;
+      case 'down': move(+b.dataset.i, 1); break;
       case 'full': enterFull(); break;
       case 'back': exitFull(); break;
-      case 'toggle': if (video.paused) { var p = video.play(); if (p && p.catch) p.catch(function () {}); } else video.pause(); showUi(); break;
+      case 'toggle':
+        if (video.paused) {
+          var dead = !hls && !video.getAttribute('src') && !video.srcObject;
+          if (S.sel && (dead || (pausedAt && Date.now() - pausedAt > 15000))) play(S.sel);   // live: jump back to the live edge
+          else { var pp = video.play(); if (pp && pp.catch) pp.catch(function () {}); }
+        } else video.pause();
+        showUi(); break;
       case 'prev': step(-1); showUi(); break;
       case 'next': step(1); showUi(); break;
       case 'retry': if (S.sel) play(S.sel); break;
@@ -558,6 +753,10 @@ body[data-tab=favs] .only-channels{display:none!important}
       case 'gosettings': S.tab = 'settings'; render(); window.scrollTo(0, 0); break;
       case 'addlink': addLink($('#url').value); break;
       case 'preset': addLink(b.dataset.u); break;
+      case 'edit': S.editId = b.dataset.id; S.editErr = ''; renderSettings(); var ei = $('#plEdit'); if (ei) { ei.focus(); ei.select(); } break;
+      case 'editcancel': S.editId = null; S.editErr = ''; renderSettings(); break;
+      case 'editsave': saveEdit(b.dataset.id); break;
+      case 'copy': copyLink(b.dataset.id); break;
       case 'use': S.pls.forEach(function (p) { if (p.id === b.dataset.id) p.active = !p.active; }); save(); renderSettings(); load(); break;
       case 'rm': S.pls = S.pls.filter(function (p) { return p.id !== b.dataset.id; }); save(); renderSettings(); load(); break;
       case 'refresh': load({ force: true }); break;
@@ -567,12 +766,222 @@ body[data-tab=favs] .only-channels{display:none!important}
   $('#url').addEventListener('keydown', function (e) { if (e.key === 'Enter') addLink(this.value); });
   $('#q').addEventListener('input', function () { S.q = this.value; S.limit = PAGE; renderList(); });
 
+  /* ---------- sleep timer: stop the stream after no input ---------- */
+  var lastInput = Date.now();
+  function bump() { lastInput = Date.now(); if (!$('#sleepWarn').hidden) hideWarn(); }
+  ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (t) { document.addEventListener(t, bump, { capture: true, passive: true }); });
+  function hideWarn() { var w = $('#sleepWarn'); if (w) w.hidden = true; }
+  function showWarn(sec) {
+    var w = $('#sleepWarn'), first = w.hidden;
+    $('#sleepWarnTxt').textContent = 'Still watching? Stopping in ' + sec + 's to save data.';
+    w.hidden = false;
+    if (first) $('#live').textContent = 'Still watching? Playback will stop in one minute.';
+  }
+  function stopForSleep() {
+    S.stopped = true;
+    destroy();
+    try { video.pause(); } catch (e) {}
+    if (typeof demoRun !== 'undefined') demoRun = false;
+    hideWarn(); $('#spin').hidden = true; $('#msg').hidden = true;
+    setPlaying(false);
+    $('#live').textContent = 'Playback stopped to save data.';
+    if (S.full) exitFull();
+    if (S.sleepClose) startExit(); else $('#sleepMsg').hidden = false;
+  }
+  var exitT = null;
+  function startExit() {
+    var n = 10, ss = $('#sleepScreen');
+    $('#ssTitle').textContent = 'Playback stopped to save data';
+    $('#ssStay').hidden = false;
+    ss.hidden = false; document.body.classList.add('lock');
+    (function tick() {
+      $('#ssTxt').textContent = 'Closing the app in ' + n + 's so the device can go to standby.';
+      if (n <= 0) { closeApp(); return; }
+      n--; exitT = setTimeout(tick, 1000);
+    })();
+  }
+  function closeApp() {
+    $('#ssTxt').textContent = 'Closing...';
+    try { window.close(); } catch (e) {}
+    setTimeout(function () {
+      $('#ssTitle').textContent = 'You can close the app now';
+      $('#ssTxt').textContent = 'This browser cannot close the app by itself. Press Home or swipe the app away, then the device can go to standby.';
+      $('#ssStay').hidden = true;
+    }, 700);
+  }
+  function cancelExit() { clearTimeout(exitT); $('#sleepScreen').hidden = true; document.body.classList.remove('lock'); }
+  function sleepTick() {
+    if (!S.sleep || !S.sel || S.stopped) { hideWarn(); return; }
+    var left = S.sleep * 60000 - (Date.now() - lastInput);
+    if (left <= 0) stopForSleep();
+    else if (left <= 60000) showWarn(Math.ceil(left / 1000));
+    else hideWarn();
+  }
+  setInterval(sleepTick, 1000);
+  document.addEventListener('visibilitychange', sleepTick);
+
+  /* ---------- sync favourites to GitHub (a JSON file in the repository) ---------- */
+  var GH = store.get('gh', null), ghBusy = false, ghAgain = false, ghSha = null, ghTimer = null, ghLast = 0, ghConf = 0;
+  if (!S.favsAt && S.favs.length) { S.favsAt = Date.now(); store.set('favsAt', S.favsAt); }
+  function ghOn() { return !!(GH && GH.owner && GH.repo && GH.token); }
+  function ghSet(t, bad) { var e = $('#ghStat'); e.textContent = t; e.style.color = bad ? '#FF8A8A' : ''; }
+  function ghApi(path) { return 'https://api.github.com/repos/' + encodeURIComponent(GH.owner) + '/' + encodeURIComponent(GH.repo) + path; }
+  function ghFile() { return ghApi('/contents/' + GH.path.split('/').map(encodeURIComponent).join('/')); }
+  function ghHead(json) {
+    var h = { Authorization: 'Bearer ' + GH.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+    if (json) h['Content-Type'] = 'application/json';
+    return h;
+  }
+  function b64enc(str) { var by = new TextEncoder().encode(str), bin = ''; for (var i = 0; i < by.length; i++) bin += String.fromCharCode(by[i]); return btoa(bin); }
+  function b64dec(b) { var bin = atob(String(b).replace(/\s/g, '')), by = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) by[i] = bin.charCodeAt(i); return new TextDecoder().decode(by); }
+  function ghFail(r, j) {
+    var m = (j && j.message) || '';
+    return new Error(r.status === 401 ? 'GitHub did not accept the token. Make a new one and paste it again.' :
+      r.status === 403 ? 'GitHub refused the request. Check that the token has Contents read and write, or try again later.' :
+      r.status === 404 ? 'Repository not found. Check the owner and name, and that the token can use this repository.' :
+      'GitHub error ' + r.status + (m ? ': ' + m : ''));
+  }
+  function ghJson(r) { return r.json().catch(function () { return {}; }); }
+  function ghGet() {
+    return fetch(ghFile() + '?ref=' + encodeURIComponent(GH.branch) + '&_=' + Date.now(), { headers: ghHead(), cache: 'no-store' }).then(function (r) {
+      return ghJson(r).then(function (j) {
+        if (r.status === 404) { ghSha = null; return /No commit found|Branch/i.test(j.message || '') ? { noBranch: true } : { missing: true }; }
+        if (!r.ok) throw ghFail(r, j);
+        ghSha = j.sha;
+        var d = null; try { d = JSON.parse(b64dec(j.content)); } catch (e) {}
+        return { data: d };
+      });
+    });
+  }
+  function ghEnsureBranch() {
+    return fetch(ghApi(''), { headers: ghHead() }).then(function (r) { return ghJson(r).then(function (j) { if (!r.ok) throw ghFail(r, j); return j.default_branch; }); })
+      .then(function (def) {
+        return fetch(ghApi('/git/ref/heads/' + encodeURIComponent(def)), { headers: ghHead() }).then(function (r) { return ghJson(r).then(function (j) { if (!r.ok) throw ghFail(r, j); return j.object.sha; }); });
+      })
+      .then(function (sha) {
+        return fetch(ghApi('/git/refs'), { method: 'POST', headers: ghHead(true), body: JSON.stringify({ ref: 'refs/heads/' + GH.branch, sha: sha }) })
+          .then(function (r) { return ghJson(r).then(function (j) { if (!r.ok && r.status !== 422) throw ghFail(r, j); }); });
+      });
+  }
+  function ghPut() {
+    var body = JSON.stringify({ app: 'anvi-tv', v: 1, updatedAt: S.favsAt || Date.now(), favs: S.favs }, null, 1);
+    var req = { message: 'Update favourites', content: b64enc(body), branch: GH.branch };
+    if (ghSha) req.sha = ghSha;
+    return fetch(ghFile(), { method: 'PUT', headers: ghHead(true), body: JSON.stringify(req) }).then(function (r) {
+      return ghJson(r).then(function (j) {
+        if (r.ok) { ghSha = j.content && j.content.sha; return; }
+        if (r.status === 409 || (r.status === 422 && /sha/i.test(j.message || ''))) { var c = new Error('conflict'); c.conflict = true; throw c; }
+        throw ghFail(r, j);
+      });
+    });
+  }
+  function ghApply(d) {
+    S.favs = d.favs.filter(function (f) { return f && typeof f.u === 'string' && typeof f.n === 'string'; })
+      .map(function (f) { return { u: f.u, n: f.n, l: typeof f.l === 'string' ? f.l : '', g: typeof f.g === 'string' ? f.g : '' }; });
+    S.favsAt = +d.updatedAt || Date.now(); store.set('favsAt', S.favsAt);
+    save(); renderPreview(); renderList();
+  }
+  function ghSync() {
+    if (!ghOn()) return Promise.resolve();
+    if (ghBusy) { ghAgain = true; return Promise.resolve(); }
+    ghBusy = true; ghSet('Syncing...');
+    return ghGet().then(function (res) {
+      if (res.noBranch) return ghEnsureBranch().then(function () { ghSha = null; return { missing: true }; });
+      return res;
+    }).then(function (res) {
+      var d = res.data;
+      if (d && Array.isArray(d.favs)) {
+        var ra = +d.updatedAt || 0;
+        if (ra > S.favsAt) { ghApply(d); ghSet('Loaded ' + S.favs.length + ' favourite' + (S.favs.length === 1 ? '' : 's') + ' from GitHub.'); return; }
+        if (ra === S.favsAt) { ghSet('Up to date. Synced at ' + new Date().toLocaleTimeString() + '.'); return; }
+      }
+      return ghPut().then(function () { ghSet('Saved ' + S.favs.length + ' favourite' + (S.favs.length === 1 ? '' : 's') + ' to GitHub at ' + new Date().toLocaleTimeString() + '.'); });
+    }).then(function () { ghConf = 0; ghLast = Date.now(); }, function (e) {
+      if (e && e.conflict && ghConf < 2) { ghConf++; ghAgain = true; return; }
+      var net = !e || !e.message || /Failed to fetch|NetworkError|Load failed/i.test(e.message);
+      ghSet(net ? 'Could not reach GitHub. Your favourites are kept on this phone and will sync when you are online.' : e.message, true);
+    }).then(function () { ghBusy = false; if (ghAgain) { ghAgain = false; ghSync(); } });
+  }
+  window.__ghPush = function () { if (!ghOn()) return; clearTimeout(ghTimer); ghTimer = setTimeout(ghSync, 2500); };
+  function ghUi() {
+    var host = location.hostname, g = GH || {};
+    var owner = g.owner || (/\.github\.io$/i.test(host) ? host.split('.')[0] : '');
+    var repo = g.repo || (/\.github\.io$/i.test(host) ? (location.pathname.split('/')[1] || '') : '');
+    $('#ghOwner').value = owner; $('#ghRepo').value = repo;
+    $('#ghBranch').value = g.branch || 'data'; $('#ghPath').value = g.path || 'favourites.json';
+    $('#ghToken').value = ''; $('#ghToken').placeholder = g.token ? 'Saved on this phone (leave empty to keep)' : 'github_pat_...';
+    $('#ghSyncBtn').hidden = !ghOn(); $('#ghOffBtn').hidden = !ghOn();
+    $('#ghDetails').open = !ghOn();
+    if (!ghOn()) ghSet('Not connected.');
+  }
+  function ghSave() {
+    var o = $('#ghOwner').value.trim(), r = $('#ghRepo').value.trim(), br = $('#ghBranch').value.trim() || 'data', pa = $('#ghPath').value.trim().replace(/^\/+/, '') || 'favourites.json';
+    var tk = $('#ghToken').value.trim() || (GH && GH.token) || '';
+    if (!o || !r) { ghSet('Enter the repository owner and name.', true); return; }
+    if (!tk) { ghSet('Paste your GitHub token.', true); return; }
+    if (!/^[\w.\-\/]+$/.test(br)) { ghSet('The branch name has characters GitHub does not allow.', true); return; }
+    GH = { owner: o, repo: r, branch: br, path: pa, token: tk }; store.set('gh', GH);
+    ghSha = null; ghUi(); ghSync();
+  }
+  function ghInit() {
+    ghUi();
+    if (ghOn()) ghSync();
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && ghOn() && Date.now() - ghLast > 30000) ghSync(); });
+  }
+
+  /* ---------- backup, restore, keep-safe ---------- */
+  function bkMsg(t) { var e = $('#bkMsg'); if (e) e.textContent = t || ''; }
+  function backup() {
+    try {
+      var blob = new Blob([JSON.stringify(prefs(), null, 1)], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'anvi-tv-backup.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      bkMsg('Backup saved: ' + S.favs.length + ' favourite' + (S.favs.length === 1 ? '' : 's') + '.');
+    } catch (e) { bkMsg('Could not make the backup file.'); }
+  }
+  function applyPrefs(d) {
+    if (!d || d.app !== 'anvi-tv' || !Array.isArray(d.favs)) return false;
+    S.favs = d.favs.filter(function (f) { return f && typeof f.u === 'string' && typeof f.n === 'string'; })
+      .map(function (f) { return { u: f.u, n: f.n, l: typeof f.l === 'string' ? f.l : '', g: typeof f.g === 'string' ? f.g : '' }; });
+    if (Array.isArray(d.langs)) S.langs = d.langs.filter(function (x) { return LANGS.indexOf(x) >= 0; });
+    if (typeof d.allLangs === 'boolean') S.allLangs = d.allLangs;
+    if (SLEEPS.indexOf(d.sleep) >= 0) { S.sleep = d.sleep; store.set('sleepSet', true); }
+    if (typeof d.sleepClose === 'boolean') S.sleepClose = d.sleepClose;
+    if (Array.isArray(d.pls) && d.pls.length) {
+      S.pls = d.pls.filter(function (p) { return p && /^https?:\/\//i.test(p.url); }).map(function (p, i) { return { id: 'p' + i + Date.now(), url: p.url, active: !!p.active }; });
+      if (!S.pls.length) S.pls = [{ id: 'p1', url: DEFAULT_URL, active: true }];
+    }
+    save(); touchFavs(); return true;
+  }
+  $('#restoreFile').addEventListener('change', function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      var ok = false;
+      try { ok = applyPrefs(JSON.parse(r.result)); } catch (e) {}
+      if (ok) { bkMsg('Restored ' + S.favs.length + ' favourite' + (S.favs.length === 1 ? '' : 's') + '.'); render(); load(); }
+      else bkMsg('That file is not an Anvi TV backup.');
+    };
+    r.readAsText(f); this.value = '';
+  });
+  if (!storageOk) $('#stWarn').hidden = false;
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  // If the saved favourites are gone but the second copy exists, bring them back.
+  if (!hadSaved) {
+    idbGet('__prefs').then(function (d) {
+      if (d && d.favs && d.favs.length && !S.favs.length && applyPrefs(d)) { render(); load(); bkMsg('Your saved favourites were recovered.'); }
+    });
+  }
+
   /* ---------- start ---------- */
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
   render();
   load();
+  ghInit();
 })();
 </script>
 </body>
