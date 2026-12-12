@@ -101,7 +101,9 @@ svg{display:block}
 .plin{width:100%;height:44px;padding:0 12px;border-radius:10px;background:var(--surf);border:1px solid var(--line2);color:var(--text);font-size:16px}
 .fld{display:block;margin:0 0 10px;font-size:14px;color:var(--muted)}
 .fld input{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line2);color:var(--text);font-size:16px}
-details.setup{margin:0 0 12px}
+.ask{margin:12px 0 0;padding:12px;border:1px solid var(--accent,#F5A623);border-radius:12px;background:rgba(245,166,35,.08)}
+  .ask p{margin:6px 0 10px;font-size:14px}
+  details.setup
 details.setup summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--accent)}
 .steps{margin:0 0 12px;padding-left:20px;font-size:14px;line-height:1.5;color:var(--muted)}
 .pl.on{border-color:var(--accent)}
@@ -120,6 +122,9 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;backgrou
 .tab[aria-current=page]{color:var(--accent)}
 body[data-tab=settings] .only-list,body:not([data-tab=settings]) .only-settings{display:none!important}
 body[data-tab=favs] .only-channels{display:none!important}
+body:not([data-tab=favs]) .only-favs{display:none!important}
+.chip .n{opacity:.7;font-weight:500;margin-left:4px}
+.chip:disabled{opacity:.4}
 /* splash */
 #splash{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .3s}
 #splash.out{opacity:0;pointer-events:none}
@@ -204,6 +209,7 @@ body[data-tab=favs] .only-channels{display:none!important}
   <div class="only-channels only-list">
     <div class="chips" id="chips" role="group" aria-label="Language filter"></div>
   </div>
+  <div class="chips only-favs" id="favChips" role="group" aria-label="Favourites category filter"></div>
   <div class="countbar only-list"><span id="count"></span><button class="btn sm ghost" id="reBtn" data-act="reorder" aria-pressed="false" hidden>Reorder</button></div>
   <div class="sr" id="live" aria-live="polite"></div>
   <div id="list" class="only-list"></div>
@@ -259,7 +265,17 @@ body[data-tab=favs] .only-channels{display:none!important}
       <div class="acts">
         <button class="btn sm" data-act="ghsave">Save and sync</button>
         <button class="btn sm ghost" data-act="ghsync" id="ghSyncBtn" hidden>Sync now</button>
+        <button class="btn sm ghost" data-act="ghdown" id="ghDownBtn" hidden>Download favourites</button>
         <button class="btn sm ghost" data-act="ghoff" id="ghOffBtn" hidden>Disconnect</button>
+      </div>
+      <div id="ghAsk" class="ask" hidden role="alertdialog" aria-labelledby="ghAskT">
+        <b id="ghAskT"></b>
+        <p id="ghAskP"></p>
+        <div class="acts">
+          <button class="btn sm" data-act="ghrep">Replace mine</button>
+          <button class="btn sm" data-act="ghadd" id="ghAddBtn">Add new only</button>
+          <button class="btn sm ghost" data-act="ghcancel">Cancel</button>
+        </div>
       </div>
       <p id="ghStat" role="status" style="margin:12px 0 0">Not connected.</p>
     </section>
@@ -459,10 +475,39 @@ body[data-tab=favs] .only-channels{display:none!important}
     else S.favs.push({ u: c.u, n: c.n, l: c.l, g: c.g });
     save(); touchFavs();
   }
+  var CATS = ['Movies', 'News', 'Music', 'Devotional', 'Tamil', 'Telugu'];
+  var CATRX = {
+    Movies: /movie|cinema|film|kollywood|tollywood/,
+    News: /news|headlines/,
+    Music: /music|songs?\b|melody|hits|mtv|\bfm\b|radio/,
+    Devotional: /relig|devotion|bhakti|bhakthi|spiritual|temple|gospel|islam|christian|hindu|aastha|sanskar|god\b|swami|jesus|bible|quran|\bsri\b|\bsvbc\b|\bsvb/,
+    Tamil: /tamil|\btam\b/,
+    Telugu: /telugu|\btel\b/
+  };
+  S.favCat = 'all';
+  function favText(f) {
+    var t = (f.n + ' ' + (f.g || '')).toLowerCase();
+    for (var i = 0; i < S.channels.length; i++) if (S.channels[i].u === f.u) { t += ' ' + S.channels[i].k; break; }
+    return t;
+  }
+  function favCats(f) { var t = favText(f); return CATS.filter(function (c) { return CATRX[c].test(t); }); }
+  function renderFavChips() {
+    var box = $('#favChips'); if (!box) return;
+    var counts = {}, cats = S.favs.map(favCats);
+    CATS.forEach(function (c) { counts[c] = 0; });
+    cats.forEach(function (a) { a.forEach(function (c) { counts[c]++; }); });
+    if (S.favCat !== 'all' && !counts[S.favCat]) S.favCat = 'all';
+    var h = '<button class="chip" data-act="favcat" data-c="all" aria-pressed="' + (S.favCat === 'all') + '">All<span class="n">' + S.favs.length + '</span></button>';
+    CATS.forEach(function (c) {
+      h += '<button class="chip" data-act="favcat" data-c="' + c + '" aria-pressed="' + (S.favCat === c) + '"' + (counts[c] ? '' : ' disabled') + '>' + c + '<span class="n">' + counts[c] + '</span></button>';
+    });
+    box.innerHTML = h;
+  }
   var view = [];
   function filtered() {
     var q = S.q.trim().toLowerCase();
     var a = S.tab === 'favs' ? S.favs : S.channels;
+    if (S.tab === 'favs' && S.favCat !== 'all') a = a.filter(function (f) { return favCats(f).indexOf(S.favCat) >= 0; });
     if (S.tab === 'channels' && !S.allLangs) {
       var ls = S.langs.map(function (x) { return x.toLowerCase(); });
       a = a.filter(function (c) { return ls.some(function (l) { return c.k.indexOf(l) >= 0; }); });
@@ -470,7 +515,7 @@ body[data-tab=favs] .only-channels{display:none!important}
     if (q) a = a.filter(function (c) { return c.n.toLowerCase().indexOf(q) >= 0; });
     return a;
   }
-  function reorderOn() { return S.reorder && S.tab === 'favs' && !S.q.trim() && S.favs.length > 1; }
+  function reorderOn() { return S.reorder && S.tab === 'favs' && !S.q.trim() && S.favCat === 'all' && S.favs.length > 1; }
   function moveBtns(c, i) {
     var last = S.favs.length - 1;
     return '<span class="mvs">' +
@@ -500,6 +545,7 @@ body[data-tab=favs] .only-channels{display:none!important}
   function emptyHtml() {
     if (S.loading) return '<div class="empty">Loading channels...</div>';
     if (S.err) return '<div class="empty"><b>No channels</b>' + esc(S.err) + '<br><button class="btn" data-act="refresh">Try again</button></div>';
+    if (S.tab === 'favs' && S.favs.length && (S.q.trim() || S.favCat !== 'all')) return '<div class="empty"><b>No match</b>No favourite matches this filter.</div>';
     if (S.tab === 'favs') return '<div class="empty"><b>No favourites yet</b>Press the star on a channel to add it here.</div>';
     if (!S.channels.length) return '<div class="empty"><b>No streaming link in use</b>Add or switch on a streaming link in Settings.<br><button class="btn" data-act="gosettings">Open Settings</button></div>';
     if (S.q.trim()) return '<div class="empty"><b>No match</b>No channel matches your search.</div>';
@@ -508,12 +554,13 @@ body[data-tab=favs] .only-channels{display:none!important}
   var io = null;
   function renderList() {
     if (S.tab === 'settings') return;
+    if (S.tab === 'favs') renderFavChips();
     view = filtered();
     var box = $('#list');
     $('#count').textContent = S.loading ? 'Loading channels...' : view.length + (view.length === 1 ? ' channel' : ' channels');
-    if (S.reorder && (S.tab !== 'favs' || S.favs.length < 2 || S.q.trim())) S.reorder = false;
+    if (S.reorder && (S.tab !== 'favs' || S.favs.length < 2 || S.q.trim() || S.favCat !== 'all')) S.reorder = false;
     var rb = $('#reBtn');
-    rb.hidden = !(S.tab === 'favs' && S.favs.length > 1 && !S.q.trim());
+    rb.hidden = !(S.tab === 'favs' && S.favs.length > 1 && !S.q.trim() && S.favCat === 'all');
     rb.textContent = S.reorder ? 'Done' : 'Reorder';
     rb.setAttribute('aria-pressed', S.reorder ? 'true' : 'false');
     rb.className = 'btn sm' + (S.reorder ? '' : ' ghost');
@@ -720,7 +767,12 @@ body[data-tab=favs] .only-channels{display:none!important}
       case 'sleepclose': S.sleepClose = !S.sleepClose; save(); renderSettings(); break;
       case 'keep': bump(); break;
       case 'ghsave': ghSave(); break;
+      case 'favcat': S.favCat = b.dataset.c; S.limit = PAGE; renderList(); break;
       case 'ghsync': ghSync(); break;
+      case 'ghdown': ghDownload(); break;
+      case 'ghrep': ghDownApply('rep'); break;
+      case 'ghadd': ghDownApply('add'); break;
+      case 'ghcancel': ghAskClose(); ghSet('Cancelled. Nothing was changed.'); break;
       case 'ghoff': GH = null; store.set('gh', null); ghUi(); ghSet('Disconnected. The file in GitHub was not changed.'); break;
       case 'backup': backup(); break;
       case 'restore': $('#restoreFile').click(); break;
@@ -903,6 +955,40 @@ body[data-tab=favs] .only-channels{display:none!important}
     }).then(function () { ghBusy = false; if (ghAgain) { ghAgain = false; ghSync(); } });
   }
   window.__ghPush = function () { if (!ghOn()) return; clearTimeout(ghTimer); ghTimer = setTimeout(ghSync, 2500); };
+  var ghPending = null;
+  function ghAskClose() { ghPending = null; var a = $('#ghAsk'); if (a) a.hidden = true; }
+  function ghDownload() {
+    if (!ghOn()) return;
+    if (ghBusy) { ghSet('Busy syncing. Try again in a moment.'); return; }
+    ghBusy = true; ghAskClose(); ghSet('Downloading from GitHub...');
+    ghGet().then(function (res) {
+      var d = res.data;
+      if (!d || !Array.isArray(d.favs)) { ghSet('No favourites file found on GitHub yet. Use "Sync now" to save yours first.', true); return; }
+      var clean = d.favs.filter(function (f) { return f && typeof f.u === 'string' && typeof f.n === 'string'; });
+      var have = {}; S.favs.forEach(function (f) { have[f.u] = 1; });
+      var fresh = clean.filter(function (f) { return !have[f.u]; });
+      ghPending = { d: d, clean: clean, fresh: fresh };
+      var lost = S.favs.filter(function (f) { return !clean.some(function (c) { return c.u === f.u; }); }).length;
+      $('#ghAskT').textContent = 'GitHub has ' + clean.length + ' favourite' + (clean.length === 1 ? '' : 's') + ', this phone has ' + S.favs.length + '.';
+      $('#ghAskP').textContent = 'Replace mine: your list and order become exactly the GitHub copy' + (lost ? ' (' + lost + ' of yours not on GitHub will be removed)' : '') + '. ' +
+        'Add new only: keeps your list and order and adds ' + fresh.length + ' new channel' + (fresh.length === 1 ? '' : 's') + ' at the end.';
+      $('#ghAddBtn').disabled = !fresh.length;
+      $('#ghAsk').hidden = false; ghSet('Choose how to use the downloaded favourites.');
+    }, function (e) {
+      var net = !e || !e.message || /Failed to fetch|NetworkError|Load failed/i.test(e.message);
+      ghSet(net ? 'Could not reach GitHub. Check your connection.' : e.message, true);
+    }).then(function () { ghBusy = false; });
+  }
+  function ghDownApply(mode) {
+    var g = ghPending; if (!g) return; ghAskClose();
+    if (mode === 'rep') {
+      ghApply(g.d); ghSet('Replaced with ' + S.favs.length + ' favourite' + (S.favs.length === 1 ? '' : 's') + ' from GitHub.');
+    } else {
+      g.fresh.forEach(function (f) { S.favs.push({ u: f.u, n: f.n, l: typeof f.l === 'string' ? f.l : '', g: typeof f.g === 'string' ? f.g : '' }); });
+      touchFavs(); save(); renderPreview(); renderList();
+      ghSet('Added ' + g.fresh.length + ' new favourite' + (g.fresh.length === 1 ? '' : 's') + '. Your order was kept.');
+    }
+  }
   function ghUi() {
     var host = location.hostname, g = GH || {};
     var owner = g.owner || (/\.github\.io$/i.test(host) ? host.split('.')[0] : '');
@@ -910,7 +996,7 @@ body[data-tab=favs] .only-channels{display:none!important}
     $('#ghOwner').value = owner; $('#ghRepo').value = repo;
     $('#ghBranch').value = g.branch || 'data'; $('#ghPath').value = g.path || 'favourites.json';
     $('#ghToken').value = ''; $('#ghToken').placeholder = g.token ? 'Saved on this phone (leave empty to keep)' : 'github_pat_...';
-    $('#ghSyncBtn').hidden = !ghOn(); $('#ghOffBtn').hidden = !ghOn();
+    $('#ghSyncBtn').hidden = !ghOn(); $('#ghOffBtn').hidden = !ghOn(); $('#ghDownBtn').hidden = !ghOn(); ghAskClose();
     $('#ghDetails').open = !ghOn();
     if (!ghOn()) ghSet('Not connected.');
   }
