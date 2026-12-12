@@ -1,7 +1,7 @@
 {
  "app": "anvi-tv",
  "v": 1,
- "updatedAt": 1797072051015,
+ "updatedAt": 1797072082187,
  "favs": [
   {
    "u": "https://d1qkhu31k9gfli.cloudfront.net/v1/a801314f85894ba289029d23aae579a7/airt16KSW.m3u8",
@@ -26,6 +26,12 @@
    "n": "Zee Telugu HD (576p)",
    "l": "https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_ZEE_TELUGU/images/LOGO_HD/LOGO_HD_image.png",
    "g": "Entertainment"
+  },
+  {
+   "u": "https://cdn.pishow.tv/ott/live/397/master.m3u8",
+   "n": "Bhakthi TV (720p)",
+   "l": "https://upload.wikimedia.org/wikipedia/en/6/61/Bhakthi_TV_logo.jpg",
+   "g": "Religious"
   },
   {
    "u": "https://n18syndication.akamaized.net/bpk-tv/News18_Tamil_Nadu_NW18_MOB/output01/master.m3u8",
@@ -194,12 +200,6 @@
    "n": "Chithiram (576p)",
    "l": "https://i.imgur.com/xv9cWSh.png",
    "g": "Kids"
-  },
-  {
-   "u": "https://cdn.pishow.tv/ott/live/397/master.m3u8",
-   "n": "Bhakthi TV (720p)",
-   "l": "https://upload.wikimedia.org/wikipedia/en/6/61/Bhakthi_TV_logo.jpg",
-   "g": "Religious"
   },
   {
    "u": "https://ibc.massstream.net/IBC2/index.m3u8",
