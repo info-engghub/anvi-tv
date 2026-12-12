@@ -79,7 +79,10 @@ svg{display:block}
 .row.sel{border-color:var(--accent);background:var(--surf2)}
 .row.hl{border-color:var(--accent);box-shadow:0 0 0 3px rgba(245,165,36,.35)}
 body[data-tab=favs] .rowmain{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.lphint{margin:0 16px 8px;font-size:13px;color:var(--muted)}
+.grip{width:40px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--muted);touch-action:none;cursor:grab;border-radius:10px}
+.row.drag{position:relative;z-index:20;box-shadow:0 12px 32px rgba(0,0,0,.55);border-color:var(--accent);background:var(--surf2);transition:none!important;will-change:transform}
+.row.shift{transition:transform .16s ease}
+body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .rowmain{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:10px 4px 10px 10px;text-align:left;min-height:68px}
 .logo{width:68px;height:44px;flex:none;border-radius:8px;background:#F2F4F8;color:#4A5370;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .logo img{max-width:100%;max-height:100%;object-fit:contain}
@@ -523,6 +526,7 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
   function moveBtns(c, i) {
     var last = S.favs.length - 1;
     return '<span class="mvs">' +
+      '<span class="grip" role="button" aria-label="Drag ' + esc(c.n) + ' to reorder" title="Drag to reorder"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></span>' +
       '<button class="mv" data-act="up" data-i="' + i + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="Move ' + esc(c.n) + ' up"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>' +
       '<button class="mv" data-act="down" data-i="' + i + '"' + (i === last ? ' disabled' : '') + ' aria-label="Move ' + esc(c.n) + ' down"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></span>';
   }
@@ -754,28 +758,90 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
   }
 
   /* long press a favourite to start moving it */
-  var lpT = null, lpX = 0, lpY = 0, lpFired = false;
+  var lpT = null, lpX = 0, lpY = 0, lpId = 0, lpRow = null, lpFired = false;
   function lpClear() { if (lpT) { clearTimeout(lpT); lpT = null; } }
   function lpStart(u) {
     S.favCat = 'all'; if (S.q) { S.q = ''; $('#q').value = ''; }
     S.reorder = true; S.hl = u;
     var idx = S.favs.findIndex ? S.favs.findIndex(function (f) { return f.u === u; }) : 0;
     S.limit = Math.max(S.limit, idx + 1 + PAGE);
-    if (navigator.vibrate) { try { navigator.vibrate(25); } catch (e) {} }
     renderList();
-    var up = document.querySelector('.row.hl .mv:not([disabled])'); if (up) up.focus({ preventScroll: true });
-    var r = document.querySelector('.row.hl'); if (r && r.scrollIntoView) r.scrollIntoView({ block: 'center' });
-    $('#live').textContent = 'Move mode on. Use the arrows to move the channel, then press Done.';
+    var row = document.querySelector('.row.hl');
+    /* keep the element under the finger in the page, or the touch events stop arriving */
+    if (row && lpRow && !lpRow.isConnected) {
+      var mv = row.querySelector('.mvs'), st = lpRow.querySelector('.star');
+      if (mv && st) { lpRow.replaceChild(mv, st); lpRow.className = row.className; row.replaceWith(lpRow); row = lpRow; }
+    }
+    if (row) dragBegin(row, { clientY: lpY, pointerId: lpId });
+    $('#live').textContent = 'Drag the channel to a new place. Use the handle or the arrows to move more.';
   }
+  /* drag to reorder */
+  var DR = null;
+  function dragBegin(rowEl, e) {
+    var rows = Array.prototype.slice.call($('#list').querySelectorAll('.row'));
+    var from = rows.indexOf(rowEl); if (from < 0) return;
+    var rects = rows.map(function (r) { var bb = r.getBoundingClientRect(); return { t: bb.top + window.scrollY, h: bb.height }; });
+    DR = { rows: rows, from: from, to: from, rects: rects, startY: e.clientY + window.scrollY, y: e.clientY, el: rowEl, step: rects[from].h + 8, raf: 0 };
+    rowEl.classList.add('drag');
+    rows.forEach(function (r, i) { if (i !== from) r.classList.add('shift'); });
+    document.body.classList.add('dragging');
+    if (navigator.vibrate) { try { navigator.vibrate(20); } catch (x) {} }
+    dragLoop();
+  }
+  function dragUpdate() {
+    var d = DR, dy = d.y + window.scrollY - d.startY;
+    d.el.style.transform = 'translateY(' + dy + 'px)';
+    var c = d.rects[d.from].t + d.rects[d.from].h / 2 + dy, to = d.from, last = d.rects.length - 1;
+    if (c < d.rects[0].t) to = 0;
+    else if (c >= d.rects[last].t) to = last;
+    else for (var i = 0; i <= last; i++) if (c >= d.rects[i].t && c < d.rects[i].t + d.rects[i].h + 8) { to = i; break; }
+    d.to = to;
+    d.rows.forEach(function (r, i) {
+      if (i === d.from) return;
+      var sh = 0;
+      if (d.from < to && i > d.from && i <= to) sh = -d.step; else if (d.from > to && i >= to && i < d.from) sh = d.step;
+      r.style.transform = sh ? 'translateY(' + sh + 'px)' : '';
+    });
+  }
+  function dragLoop() {
+    if (!DR) return;
+    var top = 0, pv = $('#pv'), hd = document.querySelector('header.top');
+    if (hd) top = Math.max(top, hd.getBoundingClientRect().bottom);
+    if (pv && !pv.hidden) top = Math.max(top, pv.getBoundingClientRect().bottom);
+    var tb = document.querySelector('nav'), bot = tb ? tb.getBoundingClientRect().top : window.innerHeight;
+    var zone = 56, v = 0;
+    if (DR.y < top + zone) v = -Math.ceil(Math.min(1, (top + zone - DR.y) / zone) * 14);
+    else if (DR.y > bot - zone) v = Math.ceil(Math.min(1, (DR.y - (bot - zone)) / zone) * 14);
+    if (v) window.scrollBy(0, v);
+    dragUpdate();
+    DR.raf = requestAnimationFrame(dragLoop);
+  }
+  function dragEnd(commit) {
+    var d = DR; if (!d) return; DR = null; cancelAnimationFrame(d.raf);
+    d.rows.forEach(function (r) { r.style.transform = ''; r.classList.remove('shift', 'drag'); });
+    document.body.classList.remove('dragging');
+    lpFired = true; setTimeout(function () { lpFired = false; }, 400);
+    if (commit && d.to !== d.from && S.favs[d.from]) {
+      var it = S.favs.splice(d.from, 1)[0]; S.favs.splice(d.to, 0, it);
+      S.hl = it.u; save(); touchFavs(); renderList();
+      $('#live').textContent = it.n + ' moved to position ' + (d.to + 1) + ' of ' + S.favs.length;
+    } else renderList();
+  }
+  document.addEventListener('pointermove', function (e) { if (DR) { DR.y = e.clientY; e.preventDefault(); } });
+  document.addEventListener('pointerup', function () { dragEnd(true); });
+  document.addEventListener('pointercancel', function () { dragEnd(false); });
+  document.addEventListener('touchmove', function (e) { if (DR) e.preventDefault(); }, { passive: false });
   $('#list').addEventListener('pointerdown', function (e) {
     lpFired = false; lpClear();
+    var gr = e.target.closest('.grip');
+    if (gr && reorderOn()) { var gro = gr.closest('.row'); if (gro) { e.preventDefault(); dragBegin(gro, e); } return; }
     if (S.tab !== 'favs' || reorderOn() || S.favs.length < 2 || (e.pointerType === 'mouse' && e.button !== 0)) return;
     var b = e.target.closest('.rowmain'); if (!b) return;
     var f = view[+b.dataset.i]; if (!f) return;
-    lpX = e.clientX; lpY = e.clientY;
+    lpX = e.clientX; lpY = e.clientY; lpId = e.pointerId; lpRow = b.closest('.row');
     lpT = setTimeout(function () { lpT = null; lpFired = true; lpStart(f.u); }, 500);
   });
-  $('#list').addEventListener('pointermove', function (e) { if (lpT && (Math.abs(e.clientX - lpX) > 10 || Math.abs(e.clientY - lpY) > 10)) lpClear(); });
+  $('#list').addEventListener('pointermove', function (e) { if (lpT) { if (Math.abs(e.clientX - lpX) > 10 || Math.abs(e.clientY - lpY) > 10) lpClear(); else lpY = e.clientY; } });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { $('#list').addEventListener(t, function () { lpClear(); if (lpFired) setTimeout(function () { lpFired = false; }, 400); }); });
   $('#list').addEventListener('contextmenu', function (e) { if (S.tab === 'favs' && e.target.closest('.rowmain')) e.preventDefault(); });
   document.addEventListener('click', function (e) { if (lpFired) { lpFired = false; e.preventDefault(); e.stopPropagation(); } }, true);
