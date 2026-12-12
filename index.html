@@ -62,6 +62,30 @@ svg{display:block}
 .fbar .cb.sm svg{width:22px;height:22px}
 .fspace{flex:1}
 #player.full .expbtn{display:none}
+.exitbtn{display:none!important}
+.listbtn{display:none!important}
+#player.full .listbtn{display:flex!important;order:0}
+#player.full{touch-action:none}
+.favdrawer,.fdscrim{display:none}
+#player.full .fdscrim:not([hidden]){display:block;position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.25)}
+#player.full .favdrawer:not([hidden]){display:flex;flex-direction:column;position:absolute;left:0;top:0;bottom:0;width:min(82%,340px);z-index:6;background:rgba(10,12,20,.66);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-right:1px solid rgba(255,255,255,.14);padding-left:env(safe-area-inset-left);animation:fdin .2s ease-out}
+@keyframes fdin{from{transform:translateX(-100%)}to{transform:none}}
+.fdh{display:flex;align-items:center;justify-content:space-between;padding:10px 8px 6px 14px;color:#fff}
+.fdl{flex:1;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 8px 12px}
+.fdl .fdi{display:flex;align-items:center;gap:10px;width:100%;padding:8px;margin:0 0 6px;border:1px solid transparent;border-radius:12px;background:transparent;color:#fff;text-align:left;font:inherit;cursor:pointer}
+.fdl .fdi .logo{width:44px;height:44px;flex:none}
+.fdl .fdi b{display:block;font-size:15px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fdl .fdi small{display:block;font-size:12px;color:rgba(255,255,255,.65)}
+.fdl .fdi .meta{min-width:0;flex:1}
+.fdl .fdi.on{border-color:var(--accent);background:rgba(245,166,35,.16)}
+.fdl .fdi .now{font-size:11px;font-weight:700;color:var(--accent);flex:none}
+.msg .btns{flex-wrap:wrap;justify-content:center;gap:6px}
+.msg .btns .btn{white-space:nowrap;padding-left:9px;padding-right:9px;font-size:13px}
+.fdl .fdempty{color:rgba(255,255,255,.75);padding:16px 8px;font-size:14px}
+#player.full .exitbtn{display:flex!important;order:3}
+#player.full .favind{order:0}
+#player.full .fspace{order:1}
+#player.full #muteBtn{order:2}
 #player.ui .pausedtag{display:none}
 .ftop{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left))}
 .back{height:44px;padding:0 16px 0 10px;border-radius:12px;background:#1B2030cc;border:2px solid var(--line2);display:flex;align-items:center;gap:6px;font-weight:600;font-size:16px}
@@ -144,6 +168,29 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;backgrou
 body[data-tab=settings] .only-list,body:not([data-tab=settings]) .only-settings{display:none!important}
 body[data-tab=favs] .only-channels{display:none!important}
 body:not([data-tab=favs]) .only-favs{display:none!important}
+.chip.col{border:1px solid var(--c);color:var(--c)}
+.chip.col[aria-pressed=true]{background:var(--c);color:#10131c}
+.chip.col.sm{height:34px;padding:0 13px;font-size:14px}
+.chiplbl{flex:none;align-self:center;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding-right:2px}
+#favChips{padding-bottom:6px}
+#favLangChips{padding-top:0}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.tg{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:10px;font-size:11.5px;font-weight:700;line-height:1;white-space:nowrap;color:var(--c);border:1px solid var(--c)}
+.tg.cat{background:var(--c);color:#10131c}
+.tg.none{color:var(--muted);border:1px dashed var(--line2)}
+.langedit{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:var(--muted)}
+.langedit:active{background:var(--surf2)}
+.sheetwrap{position:fixed;inset:0;z-index:60}
+.sheetwrap[hidden]{display:none}
+.sheetscrim{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:var(--surf);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));animation:sheetup .2s ease-out}
+@keyframes sheetup{from{transform:translateY(100%)}to{transform:none}}
+.sheet b{font-size:17px}
+.sheet p{margin:4px 0 12px;font-size:14px;color:var(--muted)}
+.lgopts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.lgopts .chip{height:40px}
+.pvtags{display:block}
+.pvtags .tags{margin-top:3px}
 .chip .n{opacity:.7;font-weight:500;margin-left:4px}
 .chip:disabled{opacity:.4}
 /* splash */
@@ -192,7 +239,7 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
     <div class="msg" id="msg" hidden>
       <b>Channel unavailable</b>
       <span id="msgtxt">This stream could not be played.</span>
-      <div class="btns"><button class="btn sm" data-act="retry">Try again</button><button class="btn sm ghost" data-act="next">Next channel</button></div>
+      <div class="btns"><button class="btn sm ghost" data-act="prev">Previous channel</button><button class="btn sm" data-act="retry">Try again</button><button class="btn sm ghost" data-act="next">Next channel</button></div>
     </div>
     <div class="msg" id="sleepMsg" hidden>
       <b>Stopped to save data</b>
@@ -217,12 +264,19 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
         <button class="cb sm" data-act="mute" id="muteBtn" aria-label="Mute"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="mutePath" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg></button>
         <span class="fspace"></span>
         <div class="favind" id="favInd" role="img" aria-label="In your favourites. Change this from the channel list." hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></div>
+        <button class="cb sm listbtn" data-act="fdopen" aria-label="Favourite channels list" title="Favourite channels"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
         <button class="cb sm expbtn" data-act="full" aria-label="Full screen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <button class="cb sm exitbtn" data-act="back" aria-label="Exit full screen" title="Exit full screen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
       </div>
     </div>
+    <div class="fdscrim" id="fdScrim" data-act="fdclose" hidden></div>
+    <aside class="favdrawer" id="favDrawer" role="dialog" aria-label="Favourite channels" hidden>
+      <div class="fdh"><b>Favourites</b><button class="cb sm" data-act="fdclose" aria-label="Close favourites list"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="fdl" id="favDL"></div>
+    </aside>
   </div>
   <div class="pvmeta">
-    <div><small id="pvGroup"></small><b id="pvName"></b></div>
+    <div><b id="pvName"></b><small id="pvGroup" class="pvtags"></small></div>
     <button class="btn" data-act="full"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen</button>
   </div>
 </section>
@@ -232,6 +286,7 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
     <div class="chips" id="chips" role="group" aria-label="Language filter"></div>
   </div>
   <div class="chips only-favs" id="favChips" role="group" aria-label="Favourites category filter"></div>
+  <div class="chips only-favs" id="favLangChips" role="group" aria-label="Favourites language filter"></div>
   <div class="countbar only-list"><span id="count"></span><button class="btn sm ghost" id="reBtn" data-act="reorder" aria-pressed="false" hidden>Reorder</button></div>
   <div class="sr" id="live" aria-live="polite"></div>
   <div id="list" class="only-list"></div>
@@ -260,6 +315,11 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
       <p id="sleepNote" style="margin:10px 0 10px"></p>
       <button class="btn sm" id="sleepCloseBtn" data-act="sleepclose" aria-pressed="true">Close the app after stopping: On</button>
       <p style="margin:10px 0 0">After the sleep timer stops the stream, the app closes itself so the screen and device can go to standby and save power. If the browser does not allow this, you will see a black screen asking you to close the app.</p>
+    </section>
+    <section class="sec">
+      <h2>Floating video (picture in picture)</h2>
+      <p>When you switch to another app while a channel is playing, the phone can keep the video in a small floating window. If the floating window ever shows a black screen on your phone, turn this off.</p>
+      <button class="btn sm" id="pipBtn" data-act="pip" aria-pressed="true">Floating video: On</button>
     </section>
     <section class="sec">
       <h2>Channel list</h2>
@@ -342,6 +402,15 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js" defer></script>
+<div class="sheetwrap" id="langSheet" hidden>
+  <div class="sheetscrim" data-act="lgclose"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lgTitle">
+    <b id="lgTitle"></b>
+    <p id="lgSub"></p>
+    <div class="lgopts" id="lgOpts"></div>
+    <button class="btn ghost" data-act="lgclose" style="width:100%">Cancel</button>
+  </div>
+</div>
 <script>
 (function () {
   'use strict';
@@ -365,15 +434,15 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
     langs: store.get('langs', ['Tamil', 'Telugu']),
     allLangs: store.get('allLangs', false),
     pls: store.get('pls', [{ id: 'p1', url: DEFAULT_URL, active: true }]),
-    editId: null, editErr: '', favsAt: store.get('favsAt', 0), tab: 'channels', sleep: store.get('sleepSet', false) ? store.get('sleep', 40) : 40, sleepClose: store.get('sleepClose', true) !== false, stopped: false, reorder: false, q: '', sel: null, full: false, playing: true, muted: false,
+    editId: null, editErr: '', favsAt: store.get('favsAt', 0), tab: 'channels', sleep: store.get('sleepSet', false) ? store.get('sleep', 40) : 40, sleepClose: store.get('sleepClose', true) !== false, pip: store.get('pip', true) !== false, ov: store.get('langOv', {}), favLang: 'all', stopped: false, reorder: false, q: '', sel: null, full: false, playing: true, muted: false,
     channels: [], loading: true, err: '', limit: PAGE, info: { n: 0, links: 0, t: 0 }
   };
   var hadSaved = false;
   try { hadSaved = localStorage.getItem('favs') !== null; } catch (e) {}
   var storageOk = (function () { try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); return true; } catch (e) { return false; } })();
-  function prefs() { return { app: 'anvi-tv', v: 1, favs: S.favs, langs: S.langs, allLangs: S.allLangs, pls: S.pls, sleep: S.sleep, sleepClose: S.sleepClose, t: Date.now() }; }
+  function prefs() { return { app: 'anvi-tv', v: 1, favs: S.favs, langs: S.langs, allLangs: S.allLangs, pls: S.pls, sleep: S.sleep, sleepClose: S.sleepClose, lov: S.ov, t: Date.now() }; }
   function save() {
-    store.set('favs', S.favs); store.set('langs', S.langs); store.set('allLangs', S.allLangs); store.set('pls', S.pls); store.set('sleep', S.sleep); store.set('sleepClose', S.sleepClose);
+    store.set('favs', S.favs); store.set('langs', S.langs); store.set('allLangs', S.allLangs); store.set('pls', S.pls); store.set('sleep', S.sleep); store.set('sleepClose', S.sleepClose); store.set('langOv', S.ov);
     idbSet('__prefs', prefs());   // second copy, kept in IndexedDB
   }
 
@@ -497,47 +566,93 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
     else S.favs.push({ u: c.u, n: c.n, l: c.l, g: c.g });
     save(); touchFavs();
   }
-  var CATS = ['Movies', 'News', 'Music', 'Devotional', 'Tamil', 'Telugu'];
-  var CATRX = {
-    Movies: /movie|cinema|film|kollywood|tollywood/,
-    News: /news|headlines/,
-    Music: /music|songs?\b|melody|hits|mtv|\bfm\b|radio/,
-    Devotional: /relig|devotion|bhakti|bhakthi|spiritual|temple|gospel|islam|christian|hindu|aastha|sanskar|god\b|swami|jesus|bible|quran|\bsri\b|\bsvbc\b|\bsvb/,
-    Tamil: /tamil|\btam\b/,
-    Telugu: /telugu|\btel\b/
-  };
+  /* ---------- category and language tags ---------- */
+  var CATS = ['Movies', 'News', 'Music', 'Devotional', 'Entertainment', 'Kids', 'Sports', 'Comedy', 'General'];
+  var CATCOL = { Movies: '#B388FF', News: '#FF6B6B', Music: '#FF7AC6', Devotional: '#FFB74D', Entertainment: '#4FC3F7', Kids: '#9CCC65', Sports: '#26C6B0', Comedy: '#E6D44B', General: '#9AA6B8' };
+  var CATRX = [
+    ['Devotional', /relig|devotion|bhakti|bhakthi|spiritual|temple|gospel|islam|christian|hindu|aastha|sanskar|swami|jesus|bible|quran|\bsri\b|svbc/],
+    ['News', /news|headlines/], ['Music', /music|songs?\b|melody|hits|mtv|radio|\bfm\b/], ['Movies', /movie|cinema|film/],
+    ['Kids', /kids|children|cartoon|animation|toon/], ['Sports', /sport|cricket|football/], ['Comedy', /comedy|funny/],
+    ['Entertainment', /entertain|series|drama|serial|reality/]
+  ];
+  var LGS = ['Tamil', 'Telugu', 'Hindi', 'Malayalam', 'Kannada', 'English', 'Marathi', 'Bengali', 'Other'];
+  var LGCOL = { Tamil: '#2EE6A6', Telugu: '#FF8F6B', Hindi: '#6EA8FF', Malayalam: '#D69CFF', Kannada: '#FFD54F', English: '#B0BEC5', Marathi: '#F48FB1', Bengali: '#80DEEA', Other: '#90A4AE' };
+  var LGRX = [['Tamil', /tamil|\btam\b/], ['Telugu', /telugu|\btel\b/], ['Malayalam', /malayalam|\bmal\b/], ['Kannada', /kannada|\bkan\b/], ['Hindi', /hindi|\bhin\b/], ['Marathi', /marathi|\bmar\b/], ['Bengali', /bengali|bangla|\bben\b/], ['English', /english|\beng\b/]];
   S.favCat = 'all';
-  function favText(f) {
-    var t = (f.n + ' ' + (f.g || '')).toLowerCase();
-    for (var i = 0; i < S.channels.length; i++) if (S.channels[i].u === f.u) { t += ' ' + S.channels[i].k; break; }
-    return t;
+  function cleanOv(o) { var r = {}; Object.keys(o).forEach(function (k) { if (LGS.indexOf(o[k]) >= 0) r[k] = o[k]; }); return r; }
+  var byUm = null, byUn = -1;
+  function chOf(u) {
+    if (!byUm || byUn !== S.channels.length) { byUm = {}; S.channels.forEach(function (c) { byUm[c.u] = c; }); byUn = S.channels.length; }
+    return byUm[u];
   }
-  function favCats(f) { var t = favText(f); return CATS.filter(function (c) { return CATRX[c].test(t); }); }
+  function catOf(c) {
+    var g = String(c.g || '').toLowerCase(), t = (c.n + ' ' + g).toLowerCase(), i;
+    for (i = 0; i < CATRX.length; i++) if (CATRX[i][1].test(g)) return CATRX[i][0];
+    for (i = 0; i < CATRX.length; i++) if (CATRX[i][1].test(t)) return CATRX[i][0];
+    return 'General';
+  }
+  function autoLang(c) {
+    var src = c.k !== undefined ? c : (chOf(c.u) || c);
+    var t = ((src.lang || '') + ' ' + c.n + ' ' + (c.g || '')).toLowerCase();
+    for (var i = 0; i < LGRX.length; i++) if (LGRX[i][1].test(t)) return LGRX[i][0];
+    return '';
+  }
+  function langOf(c) { return S.ov[c.u] || autoLang(c); }
+  function tagsHtml(c) {
+    var cat = catOf(c), lg = langOf(c), man = !!S.ov[c.u];
+    return '<span class="tags">' +
+      (lg ? '<span class="tg" style="--c:' + LGCOL[lg] + '">' + esc(lg) + (man ? ' &#9998;' : '') + '</span>' : '<span class="tg none">No language</span>') +
+      '<span class="tg cat" style="--c:' + CATCOL[cat] + '">' + esc(cat) + '</span></span>';
+  }
+  function favFilterOff() { return S.favCat === 'all' && S.favLang === 'all'; }
   function renderFavChips() {
-    var box = $('#favChips'); if (!box) return;
-    var counts = {}, cats = S.favs.map(favCats);
-    CATS.forEach(function (c) { counts[c] = 0; });
-    cats.forEach(function (a) { a.forEach(function (c) { counts[c]++; }); });
-    if (S.favCat !== 'all' && !counts[S.favCat]) S.favCat = 'all';
-    var h = '<button class="chip" data-act="favcat" data-c="all" aria-pressed="' + (S.favCat === 'all') + '">All<span class="n">' + S.favs.length + '</span></button>';
-    CATS.forEach(function (c) {
-      h += '<button class="chip" data-act="favcat" data-c="' + c + '" aria-pressed="' + (S.favCat === c) + '"' + (counts[c] ? '' : ' disabled') + '>' + c + '<span class="n">' + counts[c] + '</span></button>';
-    });
-    box.innerHTML = h;
+    var cb = $('#favChips'), lb = $('#favLangChips'); if (!cb) return;
+    var cc = {}, lc = {}, nl = 0;
+    S.favs.forEach(function (f) { var c = catOf(f), l = langOf(f); cc[c] = (cc[c] || 0) + 1; if (l) lc[l] = (lc[l] || 0) + 1; else nl++; });
+    if (S.favCat !== 'all' && !cc[S.favCat]) S.favCat = 'all';
+    if (S.favLang !== 'all' && !(S.favLang === 'none' ? nl : lc[S.favLang])) S.favLang = 'all';
+    var h = '<span class="chiplbl">Category</span><button class="chip" data-act="favcat" data-c="all" aria-pressed="' + (S.favCat === 'all') + '">All<span class="n">' + S.favs.length + '</span></button>';
+    CATS.forEach(function (c) { if (cc[c]) h += '<button class="chip col sm" style="--c:' + CATCOL[c] + '" data-act="favcat" data-c="' + c + '" aria-pressed="' + (S.favCat === c) + '">' + c + '<span class="n">' + cc[c] + '</span></button>'; });
+    cb.innerHTML = h;
+    h = '<span class="chiplbl">Language</span><button class="chip" data-act="favlang" data-c="all" aria-pressed="' + (S.favLang === 'all') + '">All<span class="n">' + S.favs.length + '</span></button>';
+    LGS.forEach(function (l) { if (lc[l]) h += '<button class="chip col sm" style="--c:' + LGCOL[l] + '" data-act="favlang" data-c="' + l + '" aria-pressed="' + (S.favLang === l) + '">' + l + '<span class="n">' + lc[l] + '</span></button>'; });
+    if (nl) h += '<button class="chip sm" style="height:34px;font-size:14px;padding:0 13px" data-act="favlang" data-c="none" aria-pressed="' + (S.favLang === 'none') + '">No language<span class="n">' + nl + '</span></button>';
+    lb.innerHTML = h;
+  }
+  /* pick or change the language of a channel by hand */
+  var lgU = null;
+  function nameOfU(u) { var f = S.favs.filter(function (z) { return z.u === u; })[0] || chOf(u); return f ? f.n : 'channel'; }
+  function openLang(u) {
+    lgU = u; var c = S.favs.filter(function (z) { return z.u === u; })[0] || chOf(u) || { u: u, n: nameOfU(u) };
+    var auto = autoLang(c), cur = S.ov[u] || '';
+    $('#lgTitle').textContent = 'Language: ' + c.n;
+    $('#lgSub').textContent = auto ? 'Detected from the playlist: ' + auto + '.' : 'The playlist does not say which language this is.';
+    var h = '<button class="chip" data-act="lgset" data-v="" aria-pressed="' + (!cur) + '">Auto' + (auto ? ' (' + auto + ')' : '') + '</button>';
+    LGS.forEach(function (l) { h += '<button class="chip col" style="--c:' + LGCOL[l] + '" data-act="lgset" data-v="' + l + '" aria-pressed="' + (cur === l) + '">' + l + '</button>'; });
+    $('#lgOpts').innerHTML = h; $('#langSheet').hidden = false;
+    var f = $('#lgOpts [aria-pressed=true]'); if (f) f.focus({ preventScroll: true });
+  }
+  function closeLang() { $('#langSheet').hidden = true; lgU = null; }
+  function setLang(v) {
+    if (!lgU) return; var u = lgU, n = nameOfU(u);
+    if (v) S.ov[u] = v; else delete S.ov[u];
+    closeLang(); save(); touchFavs(); renderPreview(); renderList();
+    $('#live').textContent = n + ': language ' + (v || 'set to auto');
   }
   var view = [];
   function filtered() {
     var q = S.q.trim().toLowerCase();
     var a = S.tab === 'favs' ? S.favs : S.channels;
-    if (S.tab === 'favs' && S.favCat !== 'all') a = a.filter(function (f) { return favCats(f).indexOf(S.favCat) >= 0; });
+    if (S.tab === 'favs' && S.favCat !== 'all') a = a.filter(function (f) { return catOf(f) === S.favCat; });
+    if (S.tab === 'favs' && S.favLang !== 'all') a = a.filter(function (f) { return (langOf(f) || 'none') === S.favLang; });
     if (S.tab === 'channels' && !S.allLangs) {
       var ls = S.langs.map(function (x) { return x.toLowerCase(); });
-      a = a.filter(function (c) { return ls.some(function (l) { return c.k.indexOf(l) >= 0; }); });
+      a = a.filter(function (c) { var o = S.ov[c.u]; if (o) return ls.indexOf(o.toLowerCase()) >= 0; return ls.some(function (l) { return c.k.indexOf(l) >= 0; }); });
     }
     if (q) a = a.filter(function (c) { return c.n.toLowerCase().indexOf(q) >= 0; });
     return a;
   }
-  function reorderOn() { return S.reorder && S.tab === 'favs' && !S.q.trim() && S.favCat === 'all' && S.favs.length > 1; }
+  function reorderOn() { return S.reorder && S.tab === 'favs' && !S.q.trim() && favFilterOff() && S.favs.length > 1; }
   function moveBtns(c, i) {
     var last = S.favs.length - 1;
     return '<span class="mvs">' +
@@ -562,13 +677,14 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
     return '<div class="row' + (sel ? ' sel' : '') + (S.hl === c.u && reorderOn() ? ' hl' : '') + '">' +
       '<button class="rowmain" data-act="pick" data-i="' + i + '" aria-label="Play ' + esc(c.n) + '">' +
       '<span class="logo">' + logo + '</span>' +
-      '<span class="meta"><b>' + esc(c.n) + '</b><small>' + esc(c.g || c.lang || '') + '</small></span></button>' +
+      '<span class="meta"><b>' + esc(c.n) + '</b>' + tagsHtml(c) + '</span></button>' +
+      (reorderOn() ? '' : '<button class="langedit" data-act="lang" data-u="' + esc(c.u) + '" aria-label="Edit language of ' + esc(c.n) + '. Now: ' + esc(langOf(c) || 'not set') + '" title="Edit language"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></button>') +
       (reorderOn() ? moveBtns(c, i) : S.tab === 'favs' ? '<span class="star locked" role="img" aria-label="' + esc(c.n) + ' is a favourite. To remove it, use the Channels tab.">' + STAR.replace('FILL', 'currentColor') + '</span>' : '<button class="star" data-act="fav" data-i="' + i + '" aria-pressed="' + f + '" aria-label="' + (f ? 'Remove ' : 'Add ') + esc(c.n) + (f ? ' from favourites' : ' to favourites') + '">' + STAR.replace('FILL', f ? 'currentColor' : 'none') + '</button>') + '</div>';
   }
   function emptyHtml() {
     if (S.loading) return '<div class="empty">Loading channels...</div>';
     if (S.err) return '<div class="empty"><b>No channels</b>' + esc(S.err) + '<br><button class="btn" data-act="refresh">Try again</button></div>';
-    if (S.tab === 'favs' && S.favs.length && (S.q.trim() || S.favCat !== 'all')) return '<div class="empty"><b>No match</b>No favourite matches this filter.</div>';
+    if (S.tab === 'favs' && S.favs.length && (S.q.trim() || !favFilterOff())) return '<div class="empty"><b>No match</b>No favourite matches this filter.</div>';
     if (S.tab === 'favs') return '<div class="empty"><b>No favourites yet</b>Press the star on a channel to add it here.</div>';
     if (!S.channels.length) return '<div class="empty"><b>No streaming link in use</b>Add or switch on a streaming link in Settings.<br><button class="btn" data-act="gosettings">Open Settings</button></div>';
     if (S.q.trim()) return '<div class="empty"><b>No match</b>No channel matches your search.</div>';
@@ -582,9 +698,9 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
     var box = $('#list');
     $('#count').textContent = S.loading ? 'Loading channels...' : view.length + (view.length === 1 ? ' channel' : ' channels');
     if (!S.reorder) S.hl = null;
-    if (S.reorder && (S.tab !== 'favs' || S.favs.length < 2 || S.q.trim() || S.favCat !== 'all')) S.reorder = false;
+    if (S.reorder && (S.tab !== 'favs' || S.favs.length < 2 || S.q.trim() || !favFilterOff())) S.reorder = false;
     var rb = $('#reBtn');
-    rb.hidden = !(S.tab === 'favs' && S.favs.length > 1 && !S.q.trim() && S.favCat === 'all');
+    rb.hidden = !(S.tab === 'favs' && S.favs.length > 1 && !S.q.trim() && favFilterOff());
     rb.textContent = S.reorder ? 'Done' : 'Reorder';
     rb.setAttribute('aria-pressed', S.reorder ? 'true' : 'false');
     rb.className = 'btn sm' + (S.reorder ? '' : ' ghost');
@@ -632,6 +748,7 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
       return '<button class="chip" data-act="sleep" data-m="' + m + '" aria-pressed="' + (S.sleep === m) + '">' + lab + '</button>';
     }).join('');
     $('#sleepNote').textContent = S.sleep ? 'Playback will stop after ' + fmtMin(S.sleep) + ' without any input.' : 'Sleep timer is off. Streams keep playing until you stop them.';
+    var pb = $('#pipBtn'); pb.setAttribute('aria-pressed', S.pip ? 'true' : 'false'); pb.textContent = 'Floating video: ' + (S.pip ? 'On' : 'Off'); pb.className = 'btn sm' + (S.pip ? '' : ' ghost');
     var cb = $('#sleepCloseBtn'); cb.setAttribute('aria-pressed', S.sleepClose ? 'true' : 'false');
     cb.textContent = 'Close the app after stopping: ' + (S.sleepClose ? 'On' : 'Off');
     cb.className = 'btn sm' + (S.sleepClose ? '' : ' ghost');
@@ -643,8 +760,8 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
     $('#pv').hidden = !has;
     if (!has) return;
     var c = S.sel;
-    $('#pvName').textContent = c.n; $('#pvGroup').textContent = c.g || '';
-    $('#fName').textContent = c.n; $('#fGroup').textContent = c.g || '';
+    $('#pvName').textContent = c.n; $('#pvGroup').innerHTML = tagsHtml(c);
+    $('#fName').textContent = c.n; $('#fGroup').innerHTML = tagsHtml(c);
     $('#favInd').hidden = !isFav(c.u);
   }
   function render() {
@@ -658,6 +775,43 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
   var video = $('#video'), player = $('#player'), hls = null, uiT = null;
   function showMsg(txt) { $('#msgtxt').textContent = txt || 'This stream could not be played.'; $('#msg').hidden = false; $('#spin').hidden = true; }
   function fail(txt) { showMsg(txt); }
+
+  /* ---------- picture in picture, lock screen controls, and a black-frame watchdog ---------- */
+  function applyPip() {
+    try { video.disablePictureInPicture = !S.pip; } catch (e) {}
+    if (!S.pip && document.pictureInPictureElement) { try { document.exitPictureInPicture(); } catch (e) {} }
+    setSession();
+  }
+  function setSession() {
+    var ms = navigator.mediaSession; if (!ms) return;
+    try {
+      if (S.sel && window.MediaMetadata) ms.metadata = new MediaMetadata({ title: S.sel.n, artist: 'Anvi TV', artwork: [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }] });
+      var set = function (a, f) { try { ms.setActionHandler(a, f); } catch (e) {} };
+      set('play', function () { video.play(); });
+      set('pause', function () { video.pause(); });
+      set('previoustrack', function () { step(-1); });
+      set('nexttrack', function () { step(1); });
+      set('enterpictureinpicture', S.pip ? function () { if (video.requestPictureInPicture) video.requestPictureInPicture().catch(function () {}); } : null);
+    } catch (e) {}
+  }
+  var pipDog = null;
+  function watchFrames(why) {
+    clearTimeout(pipDog);
+    if (!S.sel || S.stopped) return;
+    var t0 = video.currentTime;
+    pipDog = setTimeout(function () {
+      if (!S.sel || S.stopped || video.paused && S.playing === false) return;
+      var stuck = video.readyState < 3 || video.videoWidth === 0 || Math.abs(video.currentTime - t0) < 0.2;
+      if (stuck && !S.watchTried) { S.watchTried = true; play(S.sel); setTimeout(function () { S.watchTried = false; }, 6000); }
+    }, 3000);
+  }
+  video.addEventListener('enterpictureinpicture', function () { var r = video.play(); if (r && r.catch) r.catch(function () {}); watchFrames('pip'); });
+  video.addEventListener('leavepictureinpicture', function () { if (S.playing && video.paused) { var r = video.play(); if (r && r.catch) r.catch(function () {}); } });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') watchFrames('hidden');
+    else if (S.sel && !S.stopped && S.playing && video.paused) { var r = video.play(); if (r && r.catch) r.catch(function () {}); }
+  });
+  applyPip();
   function destroy() { if (hls) { try { hls.destroy(); } catch (e) {} hls = null; } video.removeAttribute('src'); video.load(); }
   function play(c) {
     destroy();
@@ -690,7 +844,7 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
     $('#pausedTag').hidden = p || !S.sel;
     if (S.sel) { if (!p) { player.classList.add('ui'); clearTimeout(uiT); } else showUi(); }
   }
-  function select(c) { S.sel = c; renderPreview(); renderList(); play(c); }
+  function select(c) { S.sel = c; renderPreview(); renderList(); play(c); setSession(); }
   function step(d) {
     var list = view.length ? view : S.channels;
     if (!list.length) return;
@@ -698,7 +852,7 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
     for (var k = 0; k < list.length; k++) if (S.sel && list[k].u === S.sel.u) { i = k; break; }
     select(list[(i + d + list.length) % list.length]);
   }
-  function showUi() { player.classList.add('ui'); clearTimeout(uiT); uiT = setTimeout(function () { if (S.playing && S.sel) player.classList.remove('ui'); }, 3500); }
+  function showUi() { player.classList.add('ui'); clearTimeout(uiT); uiT = setTimeout(function () { if (S.playing && S.sel && $('#favDrawer').hidden) player.classList.remove('ui'); }, 3500); }
   function enterFull() {
     if (S.full || !S.sel) return;
     S.full = true;
@@ -710,16 +864,57 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
   function exitFull(fromPop) {
     if (!S.full) return;
     S.full = false;
+    S.turned = false;
     player.classList.remove('full', 'ui'); document.body.classList.remove('lock');
-    clearTimeout(uiT);
+    closeDrawer(); clearTimeout(uiT);
     try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
     try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (e) {}
     if (!fromPop && history.state && history.state.full) { try { history.back(); } catch (e) {} }
     renderList();
   }
   window.addEventListener('popstate', function () { if (S.full) exitFull(true); });
+  /* turn a phone or tablet sideways while a channel is previewing: play it full screen */
+  var land = window.matchMedia ? window.matchMedia('(orientation: landscape) and (pointer: coarse)') : null;
+  function onTurn() {
+    if (land.matches) { if (S.sel && !S.full && !S.stopped && S.tab !== 'settings') { S.turned = true; enterFull(); } }
+    else if (S.full && S.turned) exitFull();
+  }
+  if (land) { if (land.addEventListener) land.addEventListener('change', onTurn); else if (land.addListener) land.addListener(onTurn); }
   document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && S.full) exitFull(); });
+  /* favourites drawer in full screen (swipe right, or the list button) */
+  var swX = 0, swY = 0, swT = 0, swOn = false, swipeFired = false;
+  function drawerOpen() { return !$('#favDrawer').hidden; }
+  function openDrawer() {
+    if (!S.full) return;
+    var h = '';
+    S.favs.forEach(function (f) {
+      var on = S.sel && S.sel.u === f.u;
+      var logo = f.l ? '<img src="' + esc(f.l) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{innerHTML:window.__tv}))">' : TV;
+      h += '<button class="fdi' + (on ? ' on' : '') + '" data-act="dpick" data-u="' + esc(f.u) + '"' + (on ? ' aria-current="true"' : '') + '><span class="logo">' + logo + '</span>' +
+        '<span class="meta"><b>' + esc(f.n) + '</b><small>' + esc(f.g || '') + '</small></span>' + (on ? '<span class="now">NOW</span>' : '') + '</button>';
+    });
+    $('#favDL').innerHTML = h || '<div class="fdempty">No favourites yet. Star channels in the Channels tab first.</div>';
+    $('#favDrawer').hidden = false; $('#fdScrim').hidden = false;
+    showUi();
+    var cur = $('#favDL .fdi.on'); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'center' });
+    $('#live').textContent = 'Favourite channels list opened. Swipe left to close.';
+  }
+  function closeDrawer() { $('#favDrawer').hidden = true; $('#fdScrim').hidden = true; }
+  player.addEventListener('pointerdown', function (e) {
+    swOn = !!(S.full && e.isPrimary && !e.target.closest('.cb, .fdl, .ftop'));
+    if (!swOn && S.full && drawerOpen() && e.target.closest('.favdrawer')) swOn = true;
+    swX = e.clientX; swY = e.clientY; swT = Date.now();
+  });
+  player.addEventListener('pointerup', function (e) {
+    if (!swOn) return; swOn = false;
+    var dx = e.clientX - swX, dy = e.clientY - swY;
+    if (Date.now() - swT > 700 || Math.abs(dy) > 60 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    swipeFired = true; setTimeout(function () { swipeFired = false; }, 350);
+    if (dx > 0 && !drawerOpen()) openDrawer(); else if (dx < 0 && drawerOpen()) closeDrawer();
+  });
+  player.addEventListener('pointercancel', function () { swOn = false; });
   $('#tap').addEventListener('click', function () {
+    if (swipeFired) { swipeFired = false; return; }
     if (player.classList.contains('ui') && S.playing) { player.classList.remove('ui'); clearTimeout(uiT); } else showUi();
   });
 
@@ -774,7 +969,7 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
   var lpT = null, lpX = 0, lpY = 0, lpId = 0, lpRow = null, lpFired = false;
   function lpClear() { if (lpT) { clearTimeout(lpT); lpT = null; } }
   function lpStart(u) {
-    S.favCat = 'all'; if (S.q) { S.q = ''; $('#q').value = ''; }
+    S.favCat = 'all'; S.favLang = 'all'; if (S.q) { S.q = ''; $('#q').value = ''; }
     S.reorder = true; S.hl = u;
     var idx = S.favs.findIndex ? S.favs.findIndex(function (f) { return f.u === u; }) : 0;
     S.limit = Math.max(S.limit, idx + 1 + PAGE);
@@ -783,7 +978,7 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
     /* keep the element under the finger in the page, or the touch events stop arriving */
     if (row && lpRow && !lpRow.isConnected) {
       var mv = row.querySelector('.mvs'), st = lpRow.querySelector('.star');
-      if (mv && st) { lpRow.replaceChild(mv, st); lpRow.className = row.className; row.replaceWith(lpRow); row = lpRow; }
+      if (mv && st) { var le = lpRow.querySelector('.langedit'); if (le) le.remove(); lpRow.replaceChild(mv, st); lpRow.className = row.className; row.replaceWith(lpRow); row = lpRow; }
     }
     if (row) dragBegin(row, { clientY: lpY, pointerId: lpId });
     $('#live').textContent = 'Drag the channel to a new place. Use the handle or the arrows to move more.';
@@ -874,9 +1069,14 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
       case 'resume': if (S.sel) play(S.sel); break;
       case 'ssresume': cancelExit(); if (S.sel) play(S.sel); break;
       case 'ssstay': cancelExit(); $('#sleepMsg').hidden = false; break;
+      case 'pip': S.pip = !S.pip; store.set('pip', S.pip); applyPip(); renderSettings(); break;
       case 'sleepclose': S.sleepClose = !S.sleepClose; save(); renderSettings(); break;
       case 'keep': bump(); break;
       case 'ghsave': ghSave(); break;
+      case 'favlang': S.favLang = b.dataset.c; S.limit = PAGE; renderList(); break;
+      case 'lang': openLang(b.dataset.u); break;
+      case 'lgset': setLang(b.dataset.v); break;
+      case 'lgclose': closeLang(); break;
       case 'favcat': S.favCat = b.dataset.c; S.limit = PAGE; renderList(); break;
       case 'ghsync': ghSync(); break;
       case 'ghdown': ghDownload(); break;
@@ -891,6 +1091,9 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
       case 'down': move(+b.dataset.i, 1); break;
       case 'full': enterFull(); break;
       case 'back': exitFull(); break;
+      case 'fdopen': openDrawer(); break;
+      case 'fdclose': closeDrawer(); showUi(); break;
+      case 'dpick': var fx = S.favs.filter(function (z) { return z.u === b.dataset.u; })[0]; if (fx) { closeDrawer(); if (!S.sel || S.sel.u !== fx.u) select(fx); showUi(); } break;
       case 'toggle':
         if (video.paused) {
           var dead = !hls && !video.getAttribute('src') && !video.srcObject;
@@ -1028,7 +1231,7 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
       });
   }
   function ghPut() {
-    var body = JSON.stringify({ app: 'anvi-tv', v: 1, updatedAt: S.favsAt || Date.now(), favs: S.favs }, null, 1);
+    var body = JSON.stringify({ app: 'anvi-tv', v: 1, updatedAt: S.favsAt || Date.now(), favs: S.favs, lov: S.ov }, null, 1);
     var req = { message: 'Update favourites', content: b64enc(body), branch: GH.branch };
     if (ghSha) req.sha = ghSha;
     return fetch(ghFile(), { method: 'PUT', headers: ghHead(true), body: JSON.stringify(req) }).then(function (r) {
@@ -1042,6 +1245,7 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
   function ghApply(d) {
     S.favs = d.favs.filter(function (f) { return f && typeof f.u === 'string' && typeof f.n === 'string'; })
       .map(function (f) { return { u: f.u, n: f.n, l: typeof f.l === 'string' ? f.l : '', g: typeof f.g === 'string' ? f.g : '' }; });
+    if (d.lov && typeof d.lov === 'object') S.ov = cleanOv(d.lov);
     S.favsAt = +d.updatedAt || Date.now(); store.set('favsAt', S.favsAt);
     save(); renderPreview(); renderList();
   }
@@ -1163,6 +1367,7 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
     if (typeof d.allLangs === 'boolean') S.allLangs = d.allLangs;
     if (SLEEPS.indexOf(d.sleep) >= 0) { S.sleep = d.sleep; store.set('sleepSet', true); }
     if (typeof d.sleepClose === 'boolean') S.sleepClose = d.sleepClose;
+    if (d.lov && typeof d.lov === 'object') S.ov = cleanOv(d.lov);
     if (Array.isArray(d.pls) && d.pls.length) {
       S.pls = d.pls.filter(function (p) { return p && /^https?:\/\//i.test(p.url); }).map(function (p, i) { return { id: 'p' + i + Date.now(), url: p.url, active: !!p.active }; });
       if (!S.pls.length) S.pls = [{ id: 'p1', url: DEFAULT_URL, active: true }];
