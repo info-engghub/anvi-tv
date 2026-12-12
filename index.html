@@ -67,8 +67,23 @@ svg{display:block}
 #player.full .listbtn{display:flex!important;order:0}
 #player.full{touch-action:none}
 .favdrawer,.fdscrim{display:none}
-#player.full .fdscrim:not([hidden]){display:block;position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.25)}
-#player.full .favdrawer:not([hidden]){display:flex;flex-direction:column;position:absolute;left:0;top:0;bottom:0;width:min(82%,340px);z-index:6;background:rgba(10,12,20,.66);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-right:1px solid rgba(255,255,255,.14);padding-left:env(safe-area-inset-left);animation:fdin .2s ease-out}
+#player.full{--fdw:min(46%,320px)}
+#player.full .favdrawer:not([hidden]){display:flex;flex-direction:column;position:absolute;left:0;top:0;bottom:0;width:var(--fdw);box-sizing:border-box;z-index:6;background:rgba(10,12,20,.92);border-right:1px solid rgba(255,255,255,.14);padding-left:env(safe-area-inset-left);animation:fdin .28s ease-out;transition:transform .28s ease}
+#player.full .favdrawer.out{transform:translateX(-100%)}
+/* while the list is open the video and its controls share the space to its right */
+#player.full>video{transition:margin-left .28s ease,width .28s ease}
+#player.full>:not(video):not(.favdrawer):not(.fdscrim){transition:left .28s ease}
+#player.full>.fc:not(video):not(.favdrawer){transition:opacity .2s,left .28s ease}
+#player.full.drw>video{margin-left:var(--fdw);width:calc(100% - var(--fdw))}
+#player.full.drw>:not(video):not(.favdrawer):not(.fdscrim){left:var(--fdw)}
+#player.full.drw .fmid{gap:14px}
+#player.full.drw .fmid .cb{width:46px;height:46px}
+#player.full.drw .fmid .cb.main{width:62px;height:62px}
+#player.full.drw .fmid .cb svg{width:22px;height:22px}
+#player.full.drw .fmid .cb.main svg{width:28px;height:28px}
+#player.full.drw .fbar .cb.sm{width:40px;height:40px}
+#player.full.drw .ftitle small{display:none}
+#player.full.drw .fbar{padding-left:14px;padding-right:14px}
 @keyframes fdin{from{transform:translateX(-100%)}to{transform:none}}
 .fdh{display:flex;align-items:center;justify-content:space-between;padding:10px 8px 6px 14px;color:#fff}
 .fdl{flex:1;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 8px 12px}
@@ -166,6 +181,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;backgrou
 .tab{flex:1;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--muted)}
 .tab[aria-current=page]{color:var(--accent)}
 body[data-tab=settings] .only-list,body:not([data-tab=settings]) .only-settings{display:none!important}
+body[data-tab=settings] #pv{display:none!important}
 body[data-tab=favs] .only-channels{display:none!important}
 body:not([data-tab=favs]) .only-favs{display:none!important}
 .chip.col{border:1px solid var(--c);color:var(--c)}
@@ -768,6 +784,9 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
     document.body.dataset.tab = S.tab;
     document.querySelectorAll('.tab').forEach(function (b) { b.setAttribute('aria-current', b.dataset.tab === S.tab ? 'page' : 'false'); });
     renderChips(); renderList(); renderPreview(); renderSettings();
+    /* the player is hidden on the Settings page, so pause the stream there and carry on when you leave */
+    if (S.tab === 'settings') { if (S.sel && !video.paused) { S.pausedForSettings = true; video.pause(); } }
+    else if (S.pausedForSettings) { S.pausedForSettings = false; if (!S.stopped) { var pr = video.play(); if (pr && pr.catch) pr.catch(function () {}); } }
   }
   window.__tv = TV;
 
@@ -894,12 +913,23 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
         '<span class="meta"><b>' + esc(f.n) + '</b><small>' + esc(f.g || '') + '</small></span>' + (on ? '<span class="now">NOW</span>' : '') + '</button>';
     });
     $('#favDL').innerHTML = h || '<div class="fdempty">No favourites yet. Star channels in the Channels tab first.</div>';
-    $('#favDrawer').hidden = false; $('#fdScrim').hidden = false;
+    var dr = $('#favDrawer'); clearTimeout(dClose); dr.classList.remove('out'); dr.hidden = false;
+    requestAnimationFrame(function () { player.classList.add('drw'); });
     showUi();
     var cur = $('#favDL .fdi.on'); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'center' });
     $('#live').textContent = 'Favourite channels list opened. Swipe left to close.';
   }
-  function closeDrawer() { $('#favDrawer').hidden = true; $('#fdScrim').hidden = true; }
+  var dClose = 0, dPick = 0;
+  function markDrawer(u) {
+    Array.prototype.forEach.call(document.querySelectorAll('#favDL .fdi'), function (b) { var on = b.dataset.u === u; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); var n = b.querySelector('.now'); if (n && !on) n.remove(); if (on && !n) b.insertAdjacentHTML('beforeend', '<span class="now">NOW</span>'); });
+  }
+  /* now: hide at once (leaving full screen). Otherwise the video grows back first while the list slides out */
+  function closeDrawer(slow) {
+    var dr = $('#favDrawer'); clearTimeout(dClose);
+    player.classList.remove('drw');
+    if (slow === true && !dr.hidden) { dr.classList.add('out'); dClose = setTimeout(function () { dr.hidden = true; dr.classList.remove('out'); }, 300); }
+    else { dr.hidden = true; dr.classList.remove('out'); }
+  }
   player.addEventListener('pointerdown', function (e) {
     swOn = !!(S.full && e.isPrimary && !e.target.closest('.cb, .fdl, .ftop'));
     if (!swOn && S.full && drawerOpen() && e.target.closest('.favdrawer')) swOn = true;
@@ -910,11 +940,12 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
     var dx = e.clientX - swX, dy = e.clientY - swY;
     if (Date.now() - swT > 700 || Math.abs(dy) > 60 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
     swipeFired = true; setTimeout(function () { swipeFired = false; }, 350);
-    if (dx > 0 && !drawerOpen()) openDrawer(); else if (dx < 0 && drawerOpen()) closeDrawer();
+    if (dx > 0 && !drawerOpen()) openDrawer(); else if (dx < 0 && drawerOpen()) closeDrawer(true);
   });
   player.addEventListener('pointercancel', function () { swOn = false; });
   $('#tap').addEventListener('click', function () {
     if (swipeFired) { swipeFired = false; return; }
+    if (drawerOpen()) { closeDrawer(true); showUi(); return; }
     if (player.classList.contains('ui') && S.playing) { player.classList.remove('ui'); clearTimeout(uiT); } else showUi();
   });
 
@@ -1092,8 +1123,8 @@ body:not([data-tab=favs]) .only-favs{display:none!important}
       case 'full': enterFull(); break;
       case 'back': exitFull(); break;
       case 'fdopen': openDrawer(); break;
-      case 'fdclose': closeDrawer(); showUi(); break;
-      case 'dpick': var fx = S.favs.filter(function (z) { return z.u === b.dataset.u; })[0]; if (fx) { closeDrawer(); if (!S.sel || S.sel.u !== fx.u) select(fx); showUi(); } break;
+      case 'fdclose': closeDrawer(true); showUi(); break;
+      case 'dpick': var fx = S.favs.filter(function (z) { return z.u === b.dataset.u; })[0]; if (fx) { if (!S.sel || S.sel.u !== fx.u) { select(fx); markDrawer(fx.u); } showUi(); clearTimeout(dPick); dPick = setTimeout(function () { closeDrawer(true); showUi(); }, 900); } break;
       case 'toggle':
         if (video.paused) {
           var dead = !hls && !video.getAttribute('src') && !video.srcObject;
