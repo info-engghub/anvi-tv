@@ -1,7 +1,7 @@
 {
  "app": "anvi-tv",
  "v": 1,
- "updatedAt": 1797072082187,
+ "updatedAt": 1797072112562,
  "favs": [
   {
    "u": "https://d1qkhu31k9gfli.cloudfront.net/v1/a801314f85894ba289029d23aae579a7/airt16KSW.m3u8",
@@ -26,6 +26,12 @@
    "n": "Zee Telugu HD (576p)",
    "l": "https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_ZEE_TELUGU/images/LOGO_HD/LOGO_HD_image.png",
    "g": "Entertainment"
+  },
+  {
+   "u": "https://yupplivegcpusa.yuppcdn.net/100823/smil:etvcinema.smil/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b",
+   "n": "ETV Cinema (396p)",
+   "l": "https://dtil.tmsimg.com/assets/s143026_ld_h15_aa.png?lock=720x540",
+   "g": "Movies"
   },
   {
    "u": "https://cdn.pishow.tv/ott/live/397/master.m3u8",
@@ -300,12 +306,6 @@
   {
    "u": "https://d1z9okhs5q5o80.cloudfront.net/e8903f8e970841deb594cc7c7f11bc8a/etv6N316.m3u8",
    "n": "ETV Cinema HD (1080p)",
-   "l": "https://dtil.tmsimg.com/assets/s143026_ld_h15_aa.png?lock=720x540",
-   "g": "Movies"
-  },
-  {
-   "u": "https://yupplivegcpusa.yuppcdn.net/100823/smil:etvcinema.smil/playlist.m3u8?hdnts=st=1735898689~exp=1835898688~acl=*~hmac=f5fe24724fe05481e3841f9eb5ab8efdee0a3dd83645ae9dcf45703f525bab7b",
-   "n": "ETV Cinema (396p)",
    "l": "https://dtil.tmsimg.com/assets/s143026_ld_h15_aa.png?lock=720x540",
    "g": "Movies"
   },
